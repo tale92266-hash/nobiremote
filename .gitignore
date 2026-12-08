@@ -1,0 +1,27 @@
+# Secrets — never commit
+.env
+.env.*
+*.p12
+*.keystore
+*.jks
+*.pass.txt
+*signing*/
+local.properties
+
+# Build outputs
+build/
+app/build/
+.gradle/
+*.apk
+*.aab
+*.dex
+*.class
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+
+# Node (server has zero dependencies; ignore just in case)
+node_modules/
+npm-debug.log*

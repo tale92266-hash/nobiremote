@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NobiRemote</string>
+    <string name="accessibility_service_label">NobiRemote control helper</string>
+    <string name="accessibility_service_description">Lets NobiRemote tap the Wi-Fi and Hotspot switches in Settings and lock the screen when you send those commands from your other phone. It only acts on your remote commands.</string>
+    <string name="fgs_special_use_subtype">Keeps the encrypted remote-control connection alive so this phone can receive commands and report battery, network and notification status to the owner\'s paired phone.</string>
+</resources>

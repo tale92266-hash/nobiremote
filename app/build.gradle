@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Fixed dedicated signing key for NobiRemote lives OUTSIDE the project tree
+// (~/workspace/NobiRemote-signing/). The password is read from its password
+// file at build time and is never stored in this project.
+def signingDir = new File(rootDir, '../NobiRemote-signing')
+def keystoreFile = new File(signingDir, 'nobiremote.p12')
+def keystorePassFile = new File(signingDir, 'nobiremote.p12.pass.txt')
+def hasFixedKey = keystoreFile.exists() && keystorePassFile.exists()
+
+android {
+    namespace 'com.nobi.nobiremote'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.nobi.nobiremote'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        if (hasFixedKey) {
+            fixed {
+                storeFile keystoreFile
+                storePassword keystorePassFile.text.trim()
+                keyAlias 'nobiremote'
+                keyPassword keystorePassFile.text.trim()
+                storeType 'PKCS12'
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Complete debug, unshrunk APK (Sam's standing order).
+            minifyEnabled false
+            shrinkResources false
+            if (hasFixedKey) {
+                signingConfig signingConfigs.fixed
+            }
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasFixedKey) {
+                signingConfig signingConfigs.fixed
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
