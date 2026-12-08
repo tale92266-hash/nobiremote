@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Admin: shield with control sliders -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#2FBF71"
+        android:pathData="M54,27 L75,35.5 L75,55 C75,69.5 66,79 54,84.5 C42,79 33,69.5 33,55 L33,35.5 Z"/>
+    <path android:fillColor="#0E2A1D"
+        android:pathData="M43,46 L65,46 L65,50 L43,50 Z M43,57 L65,57 L65,61 L43,61 Z"/>
+    <path android:fillColor="#F2F6FA"
+        android:pathData="M57,44.5 m-4,0 a4,4 0,1 1,8 0 a4,4 0,1 1,-8 0 M48,55.5 m-4,0 a4,4 0,1 1,8 0 a4,4 0,1 1,-8 0"/>
+</vector>

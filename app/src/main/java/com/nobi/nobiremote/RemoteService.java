@@ -158,7 +158,7 @@ public class RemoteService extends Service implements Transport.Listener {
     // ---- Connection setup ----
 
     private void setupConnection() {
-        role = Prefs.role(this);
+        role = Variant.ROLE; // fixed by which app this is
         code = Prefs.pairingCode(this);
         if (role.isEmpty() || code.isEmpty()) {
             connectionState = "offline";
@@ -482,7 +482,7 @@ public class RemoteService extends Service implements Transport.Listener {
         PendingIntent pi = PendingIntent.getActivity(this, 77, trampoline, flags);
         Notification.Builder builder = notificationBuilder(CH_ALERTS)
                 .setSmallIcon(R.drawable.ic_wifi)
-                .setContentTitle("NobiRemote")
+                .setContentTitle(Variant.APP_NAME)
                 .setContentText("Opening Settings to change "
                         + ("wifi".equals(kind) ? "Wi-Fi" : "Hotspot") + "...")
                 .setCategory(Notification.CATEGORY_CALL)
@@ -747,8 +747,8 @@ public class RemoteService extends Service implements Transport.Listener {
     }
 
     private Notification buildConnectionNotification() {
-        boolean host = Prefs.ROLE_HOST.equals(Prefs.role(this));
-        String title = host ? "NobiRemote is on" : "NobiRemote is connected";
+        boolean host = !Variant.IS_ADMIN;
+        String title = host ? "NobiRemote Plugin is on" : "NobiRemote Admin is connected";
         String text;
         if ("connected".equals(connectionState)) {
             text = host ? "Connected. Your main phone can control this phone."

@@ -15,11 +15,25 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.nobi.nobiremote'
         minSdk 24
         targetSdk 35
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
+    }
+
+    // Two separate apps from one codebase:
+    //   admin  -> NobiRemote Admin  (main phone, dashboard only)
+    //   plugin -> NobiRemote Plugin (second phone, host services only)
+    flavorDimensions 'role'
+    productFlavors {
+        admin {
+            dimension 'role'
+            applicationId 'com.nobi.nobiremote.admin'
+        }
+        plugin {
+            dimension 'role'
+            applicationId 'com.nobi.nobiremote.plugin'
+        }
     }
 
     signingConfigs {

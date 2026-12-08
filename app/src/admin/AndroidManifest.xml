@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NobiRemote Admin (main phone only): pairing-code entry + dashboard.
+     Only the permissions the Admin actually needs. No accessibility service,
+     no notification-listener service, no boot receiver. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <application
+        android:icon="@mipmap/ic_launcher_admin"
+        android:roundIcon="@mipmap/ic_launcher_admin_round"
+        android:label="NobiRemote Admin"
+        tools:replace="android:icon,android:roundIcon,android:label" />
+</manifest>

@@ -1,4 +1,4 @@
-# NobiRemote v1.1
+# NobiRemote v1.2
 
 Control your second phone from your main phone — small useful things, no screen sharing.
 
@@ -7,10 +7,15 @@ each other through your own private server. Nobody else can join: the server
 holds a single-pair lock (only one registered device at a time), and there is
 no public relay and no server setting anywhere in the app.
 
-One APK on both phones:
+Two separate apps:
 
-- **My main phone** — control your second phone from here.
-- **My second phone** — the phone you leave behind; it shows a pairing code.
+- **NobiRemote Admin** (`com.nobi.nobiremote.admin`) — install on your
+  **main phone**. Opens straight to pairing-code entry / dashboard.
+- **NobiRemote Plugin** (`com.nobi.nobiremote.plugin`) — install on your
+  **second phone**. Opens straight to Start, pairing code and permissions.
+
+Each app does only its own job: Admin has no accessibility service, no
+notification-listener service and no boot receiver; Plugin has no dashboard.
 
 ## Features (all 13)
 
@@ -31,7 +36,7 @@ One APK on both phones:
 
 Extras: pairing code with Copy, **Generate new code** (old code stops working
 immediately), **Test connection** (ping with latency), live connection status,
-permission checklist, Unpair.
+permission checklist (Plugin), Unpair (Admin).
 
 ## How it connects
 
@@ -42,8 +47,8 @@ phones:
 
 - The server accepts **one** registered device at a time (single-pair lock).
   A different pairing code cannot register while your pair holds the slot.
-  "Generate new code", Stop, or changing phone type on the second phone
-  unregisters the old code first, freeing the slot for the new one.
+  "Generate new code" or Stop in the Plugin app unregisters the old code
+  first, freeing the slot for the new one.
 - Pairing code (16 chars) is the only secret. Keep it secret — anyone with it
   can control the second phone.
 - Every command/status/notification payload is AES-256-GCM encrypted with a key
@@ -56,9 +61,9 @@ phones:
 
 ## Setup
 
-### Second phone
+### Second phone — NobiRemote Plugin
 
-1. Install the APK, open it, choose **My second phone**.
+1. Install **NobiRemote Plugin**, open it.
 2. Tap **Start**.
 3. Grant the permissions in the checklist — each row opens the right settings page:
    notifications, location (Allow all the time), accessibility helper,
@@ -69,10 +74,10 @@ phones:
    mobile data is also off, commands cannot reach the phone. Keep it charged
    and connected to the internet.
 
-### Main phone
+### Main phone — NobiRemote Admin
 
-1. Install the same APK, open it, choose **My main phone**.
-2. Enter the pairing code from the second phone.
+1. Install **NobiRemote Admin**, open it.
+2. Enter the pairing code from the Plugin app on the second phone.
 3. Tap **Connect**, then **Test connection** to verify (shows reply latency).
 
 ## Honest limitations
@@ -95,9 +100,13 @@ phones:
 
 ## Build
 
-- Gradle: `./gradlew :app:assembleDebug` (Gradle 8.11.1, AGP 8.9.2, compileSdk 35,
-  pure Java, no AndroidX, minSdk 24, targetSdk 35).
-- Manual fallback: `./build-manual.sh` (aapt2 + javac + d8 + zipalign + apksigner).
+- Gradle: `./gradlew :app:assembleAdminDebug :app:assemblePluginDebug`
+  (Gradle 8.11.1, AGP 8.9.2, compileSdk 35, pure Java, no AndroidX,
+  minSdk 24, targetSdk 35). Product flavors `admin` / `plugin` share
+  `app/src/main` and add `app/src/admin` / `app/src/plugin`
+  (manifest + compile-time `Variant` role).
+- Manual fallback: `./build-manual.sh` builds both APKs
+  (aapt2 + javac + d8 + zipalign + apksigner).
 - Complete debug, unshrunk APK, signed with the fixed dedicated NobiRemote key
   (`~/workspace/NobiRemote-signing/nobiremote.p12`, alias `nobiremote`).
   Certificate SHA-256:
@@ -105,7 +114,9 @@ phones:
 
 ## Project layout
 
-- `app/src/main/java/com/nobi/nobiremote/` — app code
+- `app/src/main/java/com/nobi/nobiremote/` — shared app code
   (`MainActivity`, `RemoteService`, `Transport` + `HttpRelayTransport`,
   `Crypto`, `ReplayGuard`, `DeviceState`, accessibility + notification listener services).
+- `app/src/admin/` / `app/src/plugin/` — per-app manifest + `Variant.java`
+  (fixed role; no role choice in either app).
 - `server/` — your private relay server (Node.js, zero dependencies) + security tests.
