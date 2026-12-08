@@ -42,9 +42,9 @@ import java.util.concurrent.Executors;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Foreground service that owns the encrypted MQTT connection for both roles.
- * Host: subscribes to commands, executes them, acks every one, publishes a
- * retained status heartbeat every 60s. Admin: subscribes to status/acks and
+ * Foreground service that owns the encrypted connection to Sam's private
+ * server for both roles. Host: polls commands, executes them, acks every
+ * one, publishes a status heartbeat every 60s. Admin: polls status/acks and
  * forwarded notifications, persists them for the dashboard.
  */
 public class RemoteService extends Service implements Transport.Listener {
@@ -177,16 +177,9 @@ public class RemoteService extends Service implements Transport.Listener {
                 mainHandler.post(() -> {
                     if (!setupCode.equals(code) || !setupRole.equals(role)) return;
                     key = derived;
-                    String serverUrl = HttpRelayTransport.normalizeServerUrl(
-                            Prefs.serverUrl(RemoteService.this));
                     java.util.List<String> channels = Transport.channelsForRole(role);
-                    if (serverUrl != null && !serverUrl.isEmpty()) {
-                        transport = new HttpRelayTransport(RemoteService.this, serverUrl,
-                                role, code, channels, RemoteService.this);
-                    } else {
-                        transport = new MqttTransport(role, code, channels,
-                                RemoteService.this);
-                    }
+                    transport = new HttpRelayTransport(RemoteService.this,
+                            role, code, channels, RemoteService.this);
                     transportDescription = transport.describe();
                     transport.start();
                 });
@@ -415,7 +408,7 @@ public class RemoteService extends Service implements Transport.Listener {
                         sendAck(id, action, false, "Lock needs Android 9 or newer.", null);
                     } else if (!RemoteAccessibilityService.isRunning()) {
                         sendAck(id, action, false,
-                                "Accessibility helper is off on the Host phone.", null);
+                                "Accessibility helper is off on the second phone.", null);
                     } else if (RemoteAccessibilityService.lockScreen()) {
                         sendAck(id, action, true, "Screen locked.", null);
                     } else {
@@ -441,13 +434,13 @@ public class RemoteService extends Service implements Transport.Listener {
             return;
         }
         if (!RemoteAccessibilityService.isRunning()) {
-            sendAck(id, action, false, "Accessibility helper is off on the Host phone. "
+            sendAck(id, action, false, "Accessibility helper is off on the second phone. "
                     + "Android does not let apps toggle " + label + " directly.", null);
             return;
         }
         KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
         if (km != null && km.isKeyguardLocked()) {
-            sendAck(id, action, false, "Host phone is locked, so Settings cannot be opened.", null);
+            sendAck(id, action, false, "Second phone is locked, so Settings cannot be opened.", null);
             return;
         }
         RemoteAccessibilityService.requestToggle(kind, desired);
@@ -544,7 +537,7 @@ public class RemoteService extends Service implements Transport.Listener {
                             + clamped + "/" + max + ".", null);
         } catch (SecurityException e) {
             sendAck(id, "set_volume", false,
-                    "Blocked by Do Not Disturb policy on the Host phone.", null);
+                    "Blocked by Do Not Disturb policy on the second phone.", null);
         }
     }
 
@@ -561,7 +554,7 @@ public class RemoteService extends Service implements Transport.Listener {
         if (target == AudioManager.RINGER_MODE_SILENT
                 && (nm == null || !nm.isNotificationPolicyAccessGranted())) {
             sendAck(id, "set_ringer", false,
-                    "Silent mode needs Do Not Disturb access on the Host phone.", null);
+                    "Silent mode needs Do Not Disturb access on the second phone.", null);
             return;
         }
         try {
@@ -569,7 +562,7 @@ public class RemoteService extends Service implements Transport.Listener {
             sendAck(id, "set_ringer", true, "Ringer mode set to " + mode + ".", null);
         } catch (SecurityException e) {
             sendAck(id, "set_ringer", false,
-                    "Blocked by Do Not Disturb policy on the Host phone.", null);
+                    "Blocked by Do Not Disturb policy on the second phone.", null);
         }
     }
 
@@ -633,7 +626,7 @@ public class RemoteService extends Service implements Transport.Listener {
         }
         if (Build.VERSION.SDK_INT >= 23 && !Settings.System.canWrite(this)) {
             sendAck(id, "set_brightness", false,
-                    "Modify system settings access is off on the Host phone.", null);
+                    "Modify system settings access is off on the second phone.", null);
             return;
         }
         int clamped = Math.max(1, Math.min(255, value));
@@ -655,7 +648,7 @@ public class RemoteService extends Service implements Transport.Listener {
         boolean coarse = checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)
                 == PackageManager.PERMISSION_GRANTED;
         if (!fine && !coarse) {
-            sendAck(id, "location", false, "Location permission is off on the Host phone.", null);
+            sendAck(id, "location", false, "Location permission is off on the second phone.", null);
             return;
         }
         LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
@@ -705,7 +698,7 @@ public class RemoteService extends Service implements Transport.Listener {
             thread.quitSafely();
             if (fallback != null) sendLocationAck(id, fallback, true);
             else sendAck(id, "location", false,
-                    "Location is switched off on the Host phone.", null);
+                    "Location is switched off on the second phone.", null);
             return;
         }
         handler.postDelayed(() -> {
@@ -755,10 +748,10 @@ public class RemoteService extends Service implements Transport.Listener {
 
     private Notification buildConnectionNotification() {
         boolean host = Prefs.ROLE_HOST.equals(Prefs.role(this));
-        String title = host ? "NobiRemote Host is on" : "NobiRemote Admin is on";
+        String title = host ? "NobiRemote is on" : "NobiRemote is connected";
         String text;
         if ("connected".equals(connectionState)) {
-            text = host ? "Connected. Your Admin phone can control this phone."
+            text = host ? "Connected. Your main phone can control this phone."
                     : "Connected to " + Prefs.pairedDeviceName(this) + ".";
         } else if ("connecting".equals(connectionState)) {
             text = "Connecting...";

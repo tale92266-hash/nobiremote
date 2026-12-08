@@ -36,8 +36,8 @@ sed 's|<manifest |<manifest package="com.nobi.nobiremote" |' \
     --custom-package com.nobi.nobiremote \
     --min-sdk-version 24 \
     --target-sdk-version 35 \
-    --version-code 1 \
-    --version-name 1.0 \
+    --version-code 2 \
+    --version-name 1.1 \
     -o "$WORK/unsigned.apk" \
     "$WORK/compiled/res.zip"
 
@@ -67,7 +67,7 @@ echo "== sign (fixed NobiRemote key) =="
 
 echo "== verify =="
 "$BUILD_TOOLS/apksigner" verify --print-certs "$OUT_APK"
-"$BUILD_TOOLS/aapt2" dump badging "$OUT_APK" | head -5
+"$BUILD_TOOLS/aapt2" dump badging "$OUT_APK" | awk 'NR <= 5'
 ls -l "$OUT_APK"
 sha256sum "$OUT_APK"
 echo "APK: $OUT_APK"

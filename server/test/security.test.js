@@ -3,6 +3,9 @@
  * Security + behaviour tests for the NobiRemote relay.
  * Run: node test/security.test.js   (exit code 0 = all passed)
  */
+// Existing behaviour tests register several devices on one instance; the
+// single-pair lock is tested separately below by tightening CONFIG.
+process.env.MAX_DEVICES = '50';
 process.env.RATE_SEND_PER_DEVICE = '8';
 process.env.RATE_POLL_PER_DEVICE = '60';
 process.env.RATE_REGISTER_PER_IP = '100';
@@ -10,7 +13,7 @@ process.env.RATE_PER_IP = '1000';
 
 const http = require('node:http');
 const crypto = require('node:crypto');
-const { createServer, _devices } = require('../server.js');
+const { createServer, CONFIG, _devices } = require('../server.js');
 
 let passed = 0;
 let failed = 0;
@@ -390,6 +393,81 @@ async function main() {
       { token: erin.adminToken });
     check('poll since=1 returns only newer',
       newer.json.messages.length === 1 && newer.json.messages[0].seq === 2);
+  }
+
+  // --- Private single-pair lock + unregister ---
+  {
+    _devices.clear();
+    const previousMax = CONFIG.maxDevices;
+    CONFIG.maxDevices = 1;
+    try {
+      const first = identity('AAAA-BBBB-CCCC-DDDD');
+      const second = identity('EEEE-FFFF-GGGG-HHHH');
+
+      const firstReg = await register(first);
+      check('single-pair: first device registers',
+        firstReg.status === 200 && firstReg.json.ok === true, firstReg.text);
+
+      const secondReg = await register(second);
+      check('single-pair: second different device rejected while slot taken',
+        secondReg.status === 503, String(secondReg.status));
+
+      const firstAgain = await register(first);
+      check('single-pair: same device can re-register in its own slot',
+        firstAgain.status === 200 && firstAgain.json.updated === true);
+
+      const unregister = (id, token) => request('POST', '/v1/unregister', {
+        token, body: { deviceId: id.deviceId },
+      });
+
+      const wrongToken = await unregister(first, sha256('attacker-token'));
+      check('unregister with wrong token rejected', wrongToken.status === 401,
+        String(wrongToken.status));
+
+      const adminToken = await unregister(first, first.adminToken);
+      check('unregister with admin token rejected', adminToken.status === 401,
+        String(adminToken.status));
+
+      const noToken = await unregister(first, null);
+      check('unregister without token rejected', noToken.status === 401);
+
+      const unknownField = await request('POST', '/v1/unregister', {
+        token: first.hostToken,
+        body: { deviceId: first.deviceId, admin: true },
+      });
+      check('unregister with unknown field rejected', unknownField.status === 400);
+
+      const badId = await request('POST', '/v1/unregister', {
+        token: first.hostToken, body: { deviceId: 'not-hex' },
+      });
+      check('unregister with bad deviceId rejected', badId.status === 400);
+
+      const stillThere = await request('POST', '/v1/send', {
+        token: first.adminToken,
+        body: { deviceId: first.deviceId, channel: 'cmd', payload: PAYLOAD },
+      });
+      check('failed unregisters leave the pairing intact', stillThere.status === 200);
+
+      const ok = await unregister(first, first.hostToken);
+      check('host unregister succeeds', ok.status === 200 && ok.json.ok === true, ok.text);
+
+      const gone = await request('POST', '/v1/send', {
+        token: first.adminToken,
+        body: { deviceId: first.deviceId, channel: 'cmd', payload: PAYLOAD },
+      });
+      check('unregistered device can no longer send', gone.status === 401);
+
+      const secondNow = await register(second);
+      check('new device can register after unregister',
+        secondNow.status === 200 && secondNow.json.ok === true, secondNow.text);
+
+      const again = await unregister(first, first.hostToken);
+      check('unregister of unknown device rejected generically',
+        again.status === 401 && again.json.error === 'request_failed');
+    } finally {
+      CONFIG.maxDevices = previousMax;
+      _devices.clear();
+    }
   }
 
   server.close();

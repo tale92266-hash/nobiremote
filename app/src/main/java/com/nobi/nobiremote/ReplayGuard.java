@@ -6,7 +6,7 @@ import java.util.Set;
 /**
  * Anti-replay check for incoming commands: rejects stale timestamps and
  * repeated nonces. Pure Java so it can be unit-tested on a desktop JVM.
- * A relay (public MQTT or Sam's own server) that replays old ciphertext
+ * A server that replays old ciphertext
  * cannot make the Host execute a command twice or after its window.
  */
 public final class ReplayGuard {

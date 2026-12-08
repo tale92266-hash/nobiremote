@@ -3,11 +3,21 @@ services:
     name: nobiremote-relay
     runtime: node
     plan: free
-    buildCommand: ""
+    buildCommand: npm install --omit=dev
     startCommand: node server.js
     healthCheckPath: /healthz
     envVars:
-      - key: TRUST_PROXY
-        value: "1"
       - key: NODE_ENV
         value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: MAX_DEVICES
+        value: "1"
+      - key: RATE_REGISTER_PER_IP
+        value: "20"
+      - key: RATE_SEND_PER_DEVICE
+        value: "240"
+      - key: RATE_POLL_PER_DEVICE
+        value: "240"
+      - key: RATE_PER_IP
+        value: "600"

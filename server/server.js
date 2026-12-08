@@ -16,6 +16,11 @@
  *   admin -> send: cmd            poll: status, ack, notify
  *   host  -> send: status, ack, notify   poll: cmd
  *
+ * Private single-pair lock: by default only ONE device (Sam's second phone,
+ * controlled by his main phone) may be registered at a time
+ * (MAX_DEVICES=1). The Host frees the slot via POST /v1/unregister, which
+ * requires the host token, before a new pairing code registers.
+ *
  * State is in-memory only (Render free filesystem is ephemeral anyway).
  */
 const http = require('node:http');
@@ -43,7 +48,8 @@ const CONFIG = {
   port: Number(process.env.PORT || 10000),
   maxBodyBytes: 16 * 1024,
   maxPayloadChars: 12000,
-  maxDevices: Number(process.env.MAX_DEVICES || 500),
+  // Private single-pair lock: only Sam's two phones. Env-overridable.
+  maxDevices: Number(process.env.MAX_DEVICES || 1),
   maxWaitSeconds: 25,
   trustProxy: process.env.TRUST_PROXY === '1',
   // Fixed-window rate limits (per minute). Env-overridable for tests.
@@ -311,6 +317,31 @@ async function handleRegister(req, res) {
   return sendJson(res, 200, { ok: true, epoch: EPOCH, updated: false });
 }
 
+async function handleUnregister(req, res) {
+  if (rateLimited('unregister:' + clientIp(req), CONFIG.rateRegisterPerIp)) {
+    return fail(res, 429);
+  }
+  const body = await parseJsonBody(req, res);
+  if (body === null) return;
+  if (!validateObject(body, { deviceId: 'string' })) return fail(res, 400);
+  const { deviceId } = body;
+  if (!HEX64.test(deviceId)) return fail(res, 400);
+
+  // Only the Host (second phone) may remove its own registration. Unknown
+  // device, wrong token and admin token are indistinguishable: generic 401.
+  const device = devices.get(deviceId);
+  if (roleForToken(device, bearerToken(req)) !== 'host') return fail(res, 401);
+
+  devices.delete(deviceId);
+  // End any long-polls still waiting on this device; the pairing is gone.
+  for (const waiter of Array.from(device.waiters)) {
+    device.waiters.delete(waiter);
+    clearTimeout(waiter.timer);
+    fail(waiter.res, 401);
+  }
+  return sendJson(res, 200, { ok: true });
+}
+
 async function handleSend(req, res) {
   if (rateLimited('ip:' + clientIp(req), CONFIG.ratePerIp)) return fail(res, 429);
   const body = await parseJsonBody(req, res);
@@ -409,10 +440,13 @@ function handlePoll(req, res, url) {
 const ROUTES = new Map([
   ['GET /healthz', (req, res) => sendJson(res, 200, { ok: true })],
   ['POST /v1/register', handleRegister],
+  ['POST /v1/unregister', handleUnregister],
   ['POST /v1/send', handleSend],
   ['GET /v1/poll', handlePoll],
 ]);
-const KNOWN_PATHS = new Set(['/healthz', '/v1/register', '/v1/send', '/v1/poll']);
+const KNOWN_PATHS = new Set([
+  '/healthz', '/v1/register', '/v1/unregister', '/v1/send', '/v1/poll',
+]);
 
 function createServer() {
   const server = http.createServer((req, res) => {

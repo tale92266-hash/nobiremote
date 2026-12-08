@@ -1,7 +1,7 @@
 {
   "name": "nobiremote-relay",
-  "version": "1.0.0",
-  "description": "Blind encrypted relay for NobiRemote. Zero dependencies.",
+  "version": "1.1.0",
+  "description": "Private single-pair encrypted relay for NobiRemote. Zero dependencies.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

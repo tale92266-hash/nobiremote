@@ -3,12 +3,10 @@ package com.nobi.nobiremote;
 import java.util.List;
 
 /**
- * Relay transport abstraction. Both implementations carry the exact same
- * AES-GCM ciphertext payloads on the same logical channels
- * (cmd / status / ack / notify), so command handling is shared:
- *  - MqttTransport: public MQTT relay fallback (no setup needed).
- *  - HttpRelayTransport: Sam's own Render relay server (when a Server URL
- *    is configured in the app).
+ * Transport to Sam's private server. It carries AES-GCM ciphertext payloads
+ * on logical channels (cmd / status / ack / notify), so command handling is
+ * shared. The only implementation is HttpRelayTransport; there is no public
+ * relay and no server setting anywhere in the app.
  */
 public interface Transport {
     interface Listener {
@@ -25,7 +23,7 @@ public interface Transport {
 
     boolean isConnected();
 
-    /** Human-readable description for the UI, e.g. "Your server (…onrender.com)". */
+    /** Human-readable description for the UI, e.g. "Private server". */
     String describe();
 
     static List<String> channelsForRole(String role) {

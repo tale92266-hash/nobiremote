@@ -18,16 +18,22 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Transport to Sam's own relay server (Render). HTTPS only. Carries the same
- * AES-GCM ciphertext payloads and channels as the MQTT fallback; the server
- * never sees the pairing code or plaintext.
+ * Transport to Sam's private server. The server address is baked in below —
+ * it is never shown in the UI and there is no setting for it, and there is
+ * no other relay. HTTPS only; the server only ever sees AES-GCM ciphertext,
+ * never the pairing code or plaintext.
  *
  * Host registers token hashes on connect (and again if the server restarted
- * and forgot the registry). Both roles long-poll their channels.
+ * and forgot the registry). Both roles long-poll their channels. The server
+ * holds a single-pair lock (one registered device), so the Host unregisters
+ * its old code before a new code registers.
  */
 public final class HttpRelayTransport implements Transport {
+    /** Sam's private server. Baked in; never user-visible or editable. */
+    public static final String SERVER_URL = "https://nobiremote-relay.onrender.com";
+
     private final Context context;
-    private final String baseUrl;
+    private final String baseUrl = SERVER_URL;
     private final String role;
     private final String code;
     private final List<String> subscribeChannels;
@@ -37,31 +43,49 @@ public final class HttpRelayTransport implements Transport {
     private volatile boolean connected = false;
     private Thread pollThread;
 
-    public HttpRelayTransport(Context context, String baseUrl, String role, String code,
+    public HttpRelayTransport(Context context, String role, String code,
                               List<String> subscribeChannels, Listener listener) {
         this.context = context.getApplicationContext();
-        this.baseUrl = baseUrl;
         this.role = role;
         this.code = code;
         this.subscribeChannels = subscribeChannels;
         this.listener = listener;
     }
 
-    /** Returns the normalised URL, or null if invalid. HTTPS only. */
-    public static String normalizeServerUrl(String raw) {
-        if (raw == null) return null;
-        String url = raw.trim();
-        while (url.endsWith("/")) url = url.substring(0, url.length() - 1);
-        if (url.isEmpty()) return "";
+    /**
+     * Removes this Host code's registration from the private server, freeing
+     * the single-pair slot for a new code. Synchronous — call off the UI
+     * thread. Returns true only if the server confirmed removal.
+     */
+    public static boolean unregister(String code) {
+        if (code == null || code.isEmpty()) return false;
         try {
-            URL parsed = new URL(url);
-            if (!"https".equalsIgnoreCase(parsed.getProtocol())) return null;
-            if (parsed.getHost() == null || parsed.getHost().isEmpty()) return null;
-            if (parsed.getUserInfo() != null) return null;
-            if (parsed.getQuery() != null || parsed.getRef() != null) return null;
-            return url;
+            JSONObject body = new JSONObject();
+            body.put("deviceId", Crypto.deviceId(code));
+            HttpURLConnection conn = (HttpURLConnection)
+                    new URL(SERVER_URL + "/v1/unregister").openConnection();
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(20000);
+            // Generous read timeout: Render free tier can take ~1 minute to wake.
+            conn.setReadTimeout(75000);
+            conn.setRequestProperty("Authorization", "Bearer " + Crypto.hostToken(code));
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("Content-Type", "application/json");
+            conn.setDoOutput(true);
+            byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream out = conn.getOutputStream()) {
+                out.write(bytes);
+            }
+            int status = conn.getResponseCode();
+            try {
+                InputStream in = conn.getErrorStream();
+                if (in == null) in = conn.getInputStream();
+                if (in != null) in.close();
+            } catch (Exception ignored) {}
+            conn.disconnect();
+            return status == 200;
         } catch (Exception e) {
-            return null;
+            return false;
         }
     }
 
@@ -98,11 +122,7 @@ public final class HttpRelayTransport implements Transport {
 
     @Override
     public String describe() {
-        try {
-            return "Your server (" + new URL(baseUrl).getHost() + ")";
-        } catch (Exception e) {
-            return "Your server";
-        }
+        return "Private server";
     }
 
     private String token() {
@@ -291,7 +311,7 @@ public final class HttpRelayTransport implements Transport {
     private void markDisconnected() {
         if (connected) {
             connected = false;
-            listener.onDisconnected("relay unreachable");
+            listener.onDisconnected("server unreachable");
         }
     }
 

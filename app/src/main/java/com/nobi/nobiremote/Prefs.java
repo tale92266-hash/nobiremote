@@ -91,7 +91,7 @@ public final class Prefs {
     public static String pairedDeviceName(Context c) {
         JSONObject o = activePairing(c);
         String name = o == null ? "" : o.optString("name", "");
-        return name.isEmpty() ? "Paired phone" : name;
+        return name.isEmpty() ? "My second phone" : name;
     }
 
     // ---- Host identity ----
@@ -108,15 +108,7 @@ public final class Prefs {
         sp(c).edit().putString("host_device_name", name == null ? "" : name.trim()).apply();
     }
 
-    // ---- Relay server (optional; empty = public MQTT relay fallback) ----
-
-    public static String serverUrl(Context c) {
-        return sp(c).getString("server_url", "");
-    }
-
-    public static void setServerUrl(Context c, String url) {
-        sp(c).edit().putString("server_url", url == null ? "" : url.trim()).apply();
-    }
+    // ---- Private-server poll cursors (internal; no server setting exists) ----
 
     public static long relayCursor(Context c, String channel) {
         return sp(c).getLong("relay_cursor_" + channel, 0);
@@ -199,7 +191,7 @@ public final class Prefs {
         sp(c).edit().remove("forwarded_notifications").apply();
     }
 
-    /** Notifications captured on Host while MQTT was down, flushed on reconnect. */
+    /** Notifications captured on Host while offline, flushed on reconnect. */
     public static synchronized void queuePendingNotification(Context c, String json) {
         JSONArray arr;
         try {

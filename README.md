@@ -1,11 +1,16 @@
-# NobiRemote v1.0
+# NobiRemote v1.1
 
 Control your second phone from your main phone — small useful things, no screen sharing.
 
+**Private, two phones only.** Your main phone and your second phone connect to
+each other through your own private server. Nobody else can join: the server
+holds a single-pair lock (only one registered device at a time), and there is
+no public relay and no server setting anywhere in the app.
+
 One APK on both phones:
 
-- **Admin — control another phone** (your main phone): the management dashboard.
-- **This phone — be controlled** (the second phone you leave behind): shows a pairing code.
+- **My main phone** — control your second phone from here.
+- **My second phone** — the phone you leave behind; it shows a pairing code.
 
 ## Features (all 13)
 
@@ -19,74 +24,74 @@ One APK on both phones:
 8. Brightness slider
 9. Storage free/total, RAM free/total, network type, uptime, model, Android version
 10. Lock screen remotely
-11. Notification forwarding from Host to Admin (local notification + last 50 list)
+11. Notification forwarding from the second phone to the main phone
+    (local notification + last 50 list)
 12. Location on demand (coordinates, accuracy, fix age, Open in Maps)
 13. Online/offline + last seen (60s heartbeat, retained status)
 
-Admin extras: pairing code entry, device name, **Test connection** (ping with latency),
-live connection status, Unpair. Host extras: copy pairing code, editable device name,
-live connection status, **Generate new code** (old code stops working immediately),
-permission checklist with live status.
+Extras: pairing code with Copy, **Generate new code** (old code stops working
+immediately), **Test connection** (ping with latency), live connection status,
+permission checklist, Unpair.
 
 ## How it connects
 
-Two relay options, same end-to-end encryption on both:
+Both phones connect automatically to your private server
+(`https://nobiremote-relay.onrender.com`, baked into the app — nothing to type,
+nothing to configure). That server is only a blind relay between your two
+phones:
 
-1. **Your own server (recommended):** deploy `server/` on Render (see `server/README.md`),
-   then paste the https URL into **Relay server → Server URL** on **both** phones.
-2. **Public MQTT relay fallback:** leave Server URL empty. Uses `broker.emqx.io:8883`
-   (fallback `broker.hivemq.com:8883`) over TLS.
-
-Security either way:
-
-- Pairing code (16 chars) is the only secret. Keep it secret — anyone with it can
-  control the Host phone.
+- The server accepts **one** registered device at a time (single-pair lock).
+  A different pairing code cannot register while your pair holds the slot.
+  "Generate new code", Stop, or changing phone type on the second phone
+  unregisters the old code first, freeing the slot for the new one.
+- Pairing code (16 chars) is the only secret. Keep it secret — anyone with it
+  can control the second phone.
 - Every command/status/notification payload is AES-256-GCM encrypted with a key
-  derived from the code (PBKDF2, 120k iterations). Relays only see ciphertext.
-- Topics/device ids are SHA-256 hashes of the code; the code itself never leaves the phones.
+  derived from the code (PBKDF2, 120k iterations). The server only sees ciphertext.
+- Device id and role tokens are SHA-256 hashes derived from the code; the code
+  itself never leaves the phones.
 - Commands carry a timestamp + random nonce; stale or replayed commands are rejected.
 - Every command gets an encrypted ack with the real result — success is never faked.
-- Host is transparent: persistent notification while Host mode is on.
+- The second phone is transparent: persistent notification while it is started.
 
 ## Setup
 
-### Second phone (Host)
+### Second phone
 
-1. Install the APK, open it, choose **This phone — be controlled**.
-2. (Optional) Set your server URL under **Relay server**.
-3. Tap **Start Host**.
-4. Grant the permissions in the checklist — each row opens the right settings page:
+1. Install the APK, open it, choose **My second phone**.
+2. Tap **Start**.
+3. Grant the permissions in the checklist — each row opens the right settings page:
    notifications, location (Allow all the time), accessibility helper,
    notification access, modify system settings, Do Not Disturb access,
    ignore battery optimization, full-screen intent.
-5. Note the pairing code (or tap **Copy code**).
-6. **Keep mobile data ON** on this phone. If Wi-Fi is turned off remotely and
+4. Note the pairing code (or tap **Copy code**).
+5. **Keep mobile data ON** on this phone. If Wi-Fi is turned off remotely and
    mobile data is also off, commands cannot reach the phone. Keep it charged
    and connected to the internet.
 
-### Main phone (Admin)
+### Main phone
 
-1. Install the same APK, open it, choose **Admin — control another phone**.
-2. Enter a device name and the pairing code from the Host phone.
-3. (Optional) Enter the same Server URL as the Host phone.
-4. Tap **Connect**, then **Test connection** to verify (shows reply latency).
+1. Install the same APK, open it, choose **My main phone**.
+2. Enter the pairing code from the second phone.
+3. Tap **Connect**, then **Test connection** to verify (shows reply latency).
 
 ## Honest limitations
 
 - **Wi-Fi / Hotspot toggling:** Android 10+ blocks direct toggling for normal apps.
   NobiRemote opens Settings and taps the switch via its accessibility helper.
-  The Host phone must be **unlocked**, and the exact Settings layout varies by
-  brand — if the switch is not found, the Admin app says so instead of faking success.
+  The second phone must be **unlocked**, and the exact Settings layout varies by
+  brand — if the switch is not found, the main phone says so instead of faking success.
 - **Lock screen** needs Android 9+ and the accessibility helper.
 - **Silent mode** needs Do Not Disturb access; **brightness** needs
   modify-system-settings access; **location** needs location permission
   (background = "Allow all the time").
-- If the Host phone loses internet (Wi-Fi off + no mobile data, airplane mode,
+- If the second phone loses internet (Wi-Fi off + no mobile data, airplane mode,
   switched off), it is unreachable until it is back online. The dashboard shows
   offline + last seen and disables controls.
 - Render free tier sleeps after ~15 minutes idle; the first command after that
   can take about a minute while the server wakes.
-- One paired device in v1 (storage is structured for a future multi-device list).
+- Exactly one pair of phones. To pair a different second phone, generate a new
+  code (or Stop) on the current one first so the single-pair slot frees up.
 
 ## Build
 
@@ -101,6 +106,6 @@ Security either way:
 ## Project layout
 
 - `app/src/main/java/com/nobi/nobiremote/` — app code
-  (`MainActivity`, `RemoteService`, `Transport` + `MqttTransport`/`HttpRelayTransport`,
+  (`MainActivity`, `RemoteService`, `Transport` + `HttpRelayTransport`,
   `Crypto`, `ReplayGuard`, `DeviceState`, accessibility + notification listener services).
-- `server/` — your own relay server (Node.js, zero dependencies) + security tests.
+- `server/` — your private relay server (Node.js, zero dependencies) + security tests.

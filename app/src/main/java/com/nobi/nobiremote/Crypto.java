@@ -19,7 +19,8 @@ import javax.crypto.spec.SecretKeySpec;
  * - Key: PBKDF2-HMAC-SHA256, fixed app salt, 120k iterations, AES-256.
  * - Payload: AES-GCM with a random 12-byte IV prepended, Base64 (own codec,
  *   because java.util.Base64 needs API 26 and minSdk is 24).
- * - Topics: SHA-256 of the normalised code, so the broker never sees the code.
+ * - Identity: device id and role tokens are SHA-256 derivations of the code,
+ *   so the private server never sees the code itself.
  */
 public final class Crypto {
     private static final String ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -60,11 +61,6 @@ public final class Crypto {
         byte[] b = new byte[12];
         RANDOM.nextBytes(b);
         return hex(b);
-    }
-
-    /** Topic names derived from the code hash; the broker learns nothing useful. */
-    public static String topic(String code, String kind) {
-        return "nobiremote/v1/" + sha256Hex("topic:" + normalizeCode(code)) + "/" + kind;
     }
 
     public static SecretKeySpec deriveKey(String code) throws Exception {

@@ -38,8 +38,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Single-activity UI with three screens: role choice, Host ("This phone — be
- * controlled") and Admin dashboard ("Admin — control another phone").
+ * Single-activity UI with three screens: "My main phone" / "My second phone"
+ * choice, the second-phone screen (Start, pairing code, permissions) and the
+ * main-phone dashboard. No server setting or relay jargon anywhere: the two
+ * phones connect through Sam's private server automatically.
  * Views are built in code with the Ui design system; the root uses exactly one
  * inset mechanism (fitsSystemWindows) so the header stays below the status bar.
  */
@@ -144,16 +146,16 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         content.addView(Ui.text(this, "NobiRemote", 30, Ui.TEXT, true));
         Ui.spacer(content, this, 6);
         content.addView(Ui.text(this,
-                "Control your second phone from your main phone — battery, Wi-Fi, "
-                        + "hotspot, torch, ringing, location and more. No screen sharing.",
+                "Your two phones, connected only to each other. Control your "
+                        + "second phone from your main phone.",
                 15, Ui.TEXT_SECONDARY, false));
         Ui.spacer(content, this, 24);
-        content.addView(Ui.sectionTitle(this, "What is this phone?"));
+        content.addView(Ui.sectionTitle(this, "Which phone is this?"));
         Ui.spacer(content, this, 12);
 
         LinearLayout adminCard = roleCard(R.drawable.ic_phone,
-                "Admin — control another phone",
-                "This is your main phone. Manage the other phone from here.");
+                "My main phone",
+                "Control your second phone from here.");
         adminCard.setOnClickListener(v -> {
             Prefs.setRole(this, Prefs.ROLE_ADMIN);
             render();
@@ -161,8 +163,8 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         content.addView(adminCard, Ui.cardParams(this));
 
         LinearLayout hostCard = roleCard(R.drawable.ic_wifi,
-                "This phone — be controlled",
-                "This is the second phone you leave behind. It will show a pairing code.");
+                "My second phone",
+                "The phone you leave behind. It will show a pairing code.");
         hostCard.setOnClickListener(v -> {
             Prefs.setRole(this, Prefs.ROLE_HOST);
             if (Prefs.pairingCode(this).isEmpty()) {
@@ -174,9 +176,8 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
 
         Ui.spacer(content, this, 8);
         content.addView(Ui.text(this,
-                "Install NobiRemote on both phones. Pick Admin on your main phone and "
-                        + "\"This phone\" on the second phone, then enter the pairing code "
-                        + "from the second phone into the Admin phone.",
+                "Install NobiRemote on both phones, pick the right option on each, "
+                        + "then enter the second phone's pairing code on your main phone.",
                 13, Ui.TEXT_SECONDARY, false));
     }
 
@@ -198,9 +199,10 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
     // ================= Host screen =================
 
     private void renderHost() {
-        content.addView(Ui.text(this, "NobiRemote Host", 26, Ui.TEXT, true));
+        content.addView(Ui.text(this, "My second phone", 26, Ui.TEXT, true));
         Ui.spacer(content, this, 4);
-        content.addView(Ui.text(this, "This phone — be controlled by your Admin phone.",
+        content.addView(Ui.text(this, "Leave this phone behind. "
+                        + "Control it from your main phone.",
                 14, Ui.TEXT_SECONDARY, false));
         Ui.spacer(content, this, 20);
 
@@ -213,12 +215,16 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         Ui.spacer(connCard, this, 14);
         boolean enabled = Prefs.hostEnabled(this);
         Button toggleBtn = enabled
-                ? Ui.ghostButton(this, "Stop Host")
-                : Ui.primaryButton(this, "Start Host");
+                ? Ui.ghostButton(this, "Stop")
+                : Ui.primaryButton(this, "Start");
         toggleBtn.setOnClickListener(v -> {
             if (Prefs.hostEnabled(this)) {
+                String oldCode = Prefs.pairingCode(this);
                 Prefs.setHostEnabled(this, false);
                 RemoteService.stop(this);
+                // Free the private server's single-pair slot.
+                new Thread(() -> HttpRelayTransport.unregister(oldCode),
+                        "nobiremote-unregister").start();
             } else {
                 if (Prefs.pairingCode(this).isEmpty()) {
                     Prefs.savePairing(this, Crypto.generateCode(), Prefs.hostDeviceName(this));
@@ -250,7 +256,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         });
         pairCard.addView(saveNameBtn, Ui.matchWrap());
         Ui.spacer(pairCard, this, 16);
-        pairCard.addView(Ui.text(this, "Pairing code — enter this in the Admin app",
+        pairCard.addView(Ui.text(this, "Pairing code — enter this on your main phone",
                 13, Ui.TEXT_SECONDARY, true));
         Ui.spacer(pairCard, this, 6);
         TextView codeText = Ui.text(this, Crypto.formatCode(Prefs.pairingCode(this)),
@@ -275,12 +281,25 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         regenBtn.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle("Generate new code?")
                 .setMessage("The old code will stop working immediately. "
-                        + "You will need to enter the new code in the Admin app.")
+                        + "You will need to enter the new code on your main phone.")
                 .setPositiveButton("Generate", (d, w) -> {
-                    Prefs.savePairing(this, Crypto.generateCode(), Prefs.hostDeviceName(this));
-                    if (Prefs.hostEnabled(this)) RemoteService.restart(this);
-                    render();
-                    toast("New pairing code generated.");
+                    String oldCode = Prefs.pairingCode(this);
+                    toast("Creating new code...");
+                    // Free the single-pair slot first, then register the new code.
+                    new Thread(() -> {
+                        boolean removed = HttpRelayTransport.unregister(oldCode);
+                        runOnUiThread(() -> {
+                            Prefs.savePairing(this, Crypto.generateCode(),
+                                    Prefs.hostDeviceName(this));
+                            Prefs.resetRelayCursors(this);
+                            Prefs.setRelayEpoch(this, "");
+                            if (Prefs.hostEnabled(this)) RemoteService.restart(this);
+                            render();
+                            toast(removed ? "New pairing code generated."
+                                    : "New code created. If connecting fails, "
+                                            + "check this phone's internet and tap Start again.");
+                        });
+                    }, "nobiremote-new-code").start();
                 })
                 .setNegativeButton("Cancel", null)
                 .show());
@@ -294,12 +313,6 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
                 "Keep this code secret — anyone who has it can control this phone.",
                 13, Ui.WARNING, false));
         content.addView(pairCard, Ui.cardParams(this));
-
-        LinearLayout serverCard = Ui.card(this);
-        addServerUrlSection(serverCard, () -> {
-            if (Prefs.hostEnabled(this)) RemoteService.restart(this);
-        });
-        content.addView(serverCard, Ui.cardParams(this));
 
         // Permissions
         LinearLayout permCard = Ui.card(this);
@@ -327,7 +340,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
                 13, Ui.TEXT_SECONDARY, false));
         content.addView(noteCard, Ui.cardParams(this));
 
-        Button switchRoleBtn = Ui.ghostButton(this, "Change this phone's role");
+        Button switchRoleBtn = Ui.ghostButton(this, "Change phone type");
         switchRoleBtn.setOnClickListener(v -> confirmSwitchRole());
         content.addView(switchRoleBtn, Ui.matchWrap());
     }
@@ -335,7 +348,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
     private void buildChecklist() {
         if (checklistContainer == null) return;
         checklistContainer.removeAllViews();
-        addChecklistRow("Notifications", "Shows the Host running notice.",
+        addChecklistRow("Notifications", "Shows the running notice on this phone.",
                 notificationsGranted(), () -> {
                     if (Build.VERSION.SDK_INT >= 33) requestNotificationPermission();
                     else openAppSettings();
@@ -352,14 +365,14 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         addChecklistRow("Accessibility helper", "Taps Wi-Fi/Hotspot switches and locks the screen.",
                 accessibilityGranted(), () ->
                         startActivitySafe(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-        addChecklistRow("Notification access", "Forwards this phone's notifications to Admin.",
+        addChecklistRow("Notification access", "Sends this phone's notifications to your main phone.",
                 notificationListenerGranted(), () ->
                         startActivitySafe(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
         addChecklistRow("Modify system settings", "For remote brightness control.",
                 writeSettingsGranted(), () -> startActivitySafe(new Intent(
                         Settings.ACTION_MANAGE_WRITE_SETTINGS,
                         Uri.parse("package:" + getPackageName()))));
-        addChecklistRow("Do Not Disturb access", "For silent mode from Admin.",
+        addChecklistRow("Do Not Disturb access", "For silent mode from your main phone.",
                 dndGranted(), () -> startActivitySafe(
                         new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)));
         addChecklistRow("Ignore battery optimization", "Keeps the connection alive in background.",
@@ -404,9 +417,9 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
     // ================= Admin screen =================
 
     private void renderAdmin() {
-        content.addView(Ui.text(this, "NobiRemote Admin", 26, Ui.TEXT, true));
+        content.addView(Ui.text(this, "My main phone", 26, Ui.TEXT, true));
         Ui.spacer(content, this, 4);
-        content.addView(Ui.text(this, "Admin — control another phone from here.",
+        content.addView(Ui.text(this, "Control your second phone from here.",
                 14, Ui.TEXT_SECONDARY, false));
         Ui.spacer(content, this, 20);
 
@@ -419,18 +432,13 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
 
     private void renderAdminPairing() {
         LinearLayout card = Ui.card(this);
-        card.addView(Ui.sectionTitle(this, "Connect to your other phone"));
+        card.addView(Ui.sectionTitle(this, "Connect to your second phone"));
         Ui.spacer(card, this, 10);
         card.addView(Ui.text(this,
-                "On the other phone, open NobiRemote, choose \"This phone — be controlled\", "
-                        + "start the Host and copy its pairing code. Enter it here.",
+                "On your second phone, open NobiRemote, choose \"My second phone\", "
+                        + "tap Start and copy its pairing code. Enter it here.",
                 14, Ui.TEXT_SECONDARY, false));
         Ui.spacer(card, this, 14);
-        card.addView(Ui.text(this, "Device name", 13, Ui.TEXT_SECONDARY, true));
-        Ui.spacer(card, this, 6);
-        EditText nameInput = editText("", "e.g. Second phone");
-        card.addView(nameInput, Ui.matchWrap());
-        Ui.spacer(card, this, 12);
         card.addView(Ui.text(this, "Pairing code", 13, Ui.TEXT_SECONDARY, true));
         Ui.spacer(card, this, 6);
         EditText codeInput = editText("", "XXXX-XXXX-XXXX-XXXX");
@@ -438,17 +446,6 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         codeInput.setInputType(InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
         card.addView(codeInput, Ui.matchWrap());
-        Ui.spacer(card, this, 12);
-        card.addView(Ui.text(this, "Server URL (optional)", 13, Ui.TEXT_SECONDARY, true));
-        Ui.spacer(card, this, 6);
-        EditText serverInput = editText(Prefs.serverUrl(this),
-                "https://your-server.onrender.com");
-        serverInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        card.addView(serverInput, Ui.matchWrap());
-        card.addView(Ui.text(this,
-                "Leave empty to use the public relay. If you deployed your own "
-                        + "NobiRemote server, paste its https URL here and on the Host phone.",
-                12, Ui.TEXT_SECONDARY, false));
         Ui.spacer(card, this, 14);
         Button connectBtn = Ui.primaryButton(this, "Connect");
         connectBtn.setOnClickListener(v -> {
@@ -457,15 +454,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
                 toast("Enter the full 16-character pairing code.");
                 return;
             }
-            String serverUrl = HttpRelayTransport.normalizeServerUrl(
-                    serverInput.getText().toString());
-            if (serverUrl == null) {
-                toast("Server URL must be a valid https URL, or empty.");
-                return;
-            }
-            Prefs.setServerUrl(this, serverUrl);
-            String name = nameInput.getText().toString().trim();
-            Prefs.savePairing(this, code, name.isEmpty() ? "Paired phone" : name);
+            Prefs.savePairing(this, code, "My second phone");
             Prefs.setAdminEnabled(this, true);
             requestNotificationPermission();
             RemoteService.start(this);
@@ -474,7 +463,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         card.addView(connectBtn, Ui.matchWrap());
         content.addView(card, Ui.cardParams(this));
 
-        Button switchRoleBtn = Ui.ghostButton(this, "Change this phone's role");
+        Button switchRoleBtn = Ui.ghostButton(this, "Change phone type");
         switchRoleBtn.setOnClickListener(v -> confirmSwitchRole());
         content.addView(switchRoleBtn, Ui.matchWrap());
     }
@@ -510,7 +499,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
             RemoteService svc = RemoteService.instance();
             if (svc == null || !svc.isTransportConnected()) {
                 if (testResultText != null) {
-                    testResultText.setText("Not connected to the relay yet. Wait a few seconds.");
+                    testResultText.setText("Not connected yet. Wait a few seconds.");
                 }
                 if (svc == null) RemoteService.start(this);
                 return;
@@ -666,15 +655,11 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         });
         settings.addView(saveNameBtn, Ui.matchWrap());
         Ui.spacer(settings, this, 16);
-        addServerUrlSection(settings, () -> {
-            if (Prefs.adminEnabled(this)) RemoteService.restart(this);
-        });
-        Ui.spacer(settings, this, 8);
         Button unpairBtn = Ui.ghostButton(this, "Unpair this device");
         unpairBtn.setTextColor(Ui.ERROR);
         unpairBtn.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle("Unpair device?")
-                .setMessage("This Admin phone will forget the pairing code and stop "
+                .setMessage("This phone will forget the pairing code and stop "
                         + "receiving status and notifications.")
                 .setPositiveButton("Unpair", (d, w) -> {
                     Prefs.clearPairing(this);
@@ -687,7 +672,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         settings.addView(unpairBtn, Ui.matchWrap());
         content.addView(settings, Ui.cardParams(this));
 
-        Button switchRoleBtn = Ui.ghostButton(this, "Change this phone's role");
+        Button switchRoleBtn = Ui.ghostButton(this, "Change phone type");
         switchRoleBtn.setOnClickListener(v -> confirmSwitchRole());
         content.addView(switchRoleBtn, Ui.matchWrap());
     }
@@ -803,15 +788,17 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
             hostConnContainer.removeAllViews();
             if (!Prefs.hostEnabled(this)) {
                 hostConnContainer.addView(Ui.statusRow(this, Ui.TEXT_SECONDARY,
-                        "Host is stopped. Tap Start Host."));
+                        "Stopped. Tap Start."));
             } else if ("connected".equals(connState)) {
                 hostConnContainer.addView(Ui.statusRow(this, Ui.ACCENT,
-                        "Connected — Admin phone can control this phone."));
+                        "Private server \u2022 Connected"));
                 Ui.spacer(hostConnContainer, this, 4);
-                hostConnContainer.addView(Ui.text(this, "Relay: " + svc.transportDescription(),
+                hostConnContainer.addView(Ui.text(this,
+                        "Your main phone can control this phone.",
                         12, Ui.TEXT_SECONDARY, false));
             } else if ("connecting".equals(connState)) {
-                hostConnContainer.addView(Ui.statusRow(this, Ui.WARNING, "Connecting..."));
+                hostConnContainer.addView(Ui.statusRow(this, Ui.WARNING,
+                        "Private server \u2022 Connecting..."));
             } else {
                 hostConnContainer.addView(Ui.statusRow(this, Ui.ERROR,
                         "Offline — check this phone's internet."));
@@ -832,20 +819,19 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
                 && System.currentTimeMillis() - statusTs < 150000;
 
         if ("connected".equals(connState)) {
-            adminConnText.setText("Admin connection: connected"
-                    + (svc.transportDescription().isEmpty() ? "" : " via " + svc.transportDescription()));
+            adminConnText.setText("Private server \u2022 Connected");
         } else if ("connecting".equals(connState)) {
-            adminConnText.setText("Admin connection: connecting...");
+            adminConnText.setText("Private server \u2022 Connecting...");
         } else {
-            adminConnText.setText("Admin connection: offline");
+            adminConnText.setText("Private server \u2022 Offline");
         }
         if (status == null) {
-            adminHostStateText.setText("Other phone: no status yet. Make sure Host is "
+            adminHostStateText.setText("Second phone: no status yet. Make sure it is "
                     + "started there and the code matches.");
         } else if (hostOnline) {
-            adminHostStateText.setText("Other phone: online, last seen " + timeAgo(statusTs) + ".");
+            adminHostStateText.setText("Second phone: online, last seen " + timeAgo(statusTs) + ".");
         } else {
-            adminHostStateText.setText("Other phone: offline, last seen " + timeAgo(statusTs)
+            adminHostStateText.setText("Second phone: offline, last seen " + timeAgo(statusTs)
                     + ". Controls are disabled.");
         }
 
@@ -989,55 +975,22 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         return et;
     }
 
-    /** Server URL field + save button, shared by Host and Admin screens. */
-    private void addServerUrlSection(LinearLayout parent, Runnable afterSave) {
-        parent.addView(Ui.sectionTitle(this, "Relay server"));
-        Ui.spacer(parent, this, 8);
-        String current = Prefs.serverUrl(this);
-        parent.addView(Ui.text(this,
-                current.isEmpty()
-                        ? "Currently using the public MQTT relay. Paste your own "
-                                + "server URL to use it instead."
-                        : "Currently using your server: " + current,
-                13, Ui.TEXT_SECONDARY, false));
-        Ui.spacer(parent, this, 10);
-        EditText serverInput = editText(current, "https://your-server.onrender.com");
-        serverInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        parent.addView(serverInput, Ui.matchWrap());
-        Ui.spacer(parent, this, 8);
-        Button saveBtn = Ui.ghostButton(this, "Save server URL");
-        saveBtn.setOnClickListener(v -> {
-            String normalized = HttpRelayTransport.normalizeServerUrl(
-                    serverInput.getText().toString());
-            if (normalized == null) {
-                toast("Server URL must be a valid https URL, or empty for the public relay.");
-                return;
-            }
-            Prefs.setServerUrl(this, normalized);
-            // Cursors belong to the old relay; start fresh on the new one.
-            Prefs.resetRelayCursors(this);
-            Prefs.setRelayEpoch(this, "");
-            toast(normalized.isEmpty()
-                    ? "Using the public MQTT relay."
-                    : "Using your server: " + normalized);
-            afterSave.run();
-            render();
-        });
-        parent.addView(saveBtn, Ui.matchWrap());
-        parent.addView(Ui.text(this,
-                "Set the same URL on both phones. Empty = public relay fallback.",
-                12, Ui.TEXT_SECONDARY, false));
-    }
-
     private void confirmSwitchRole() {
         new AlertDialog.Builder(this)
-                .setTitle("Change role?")
+                .setTitle("Change phone type?")
                 .setMessage("The connection on this phone will stop. "
-                        + "You can pick Admin or Host again.")
-                .setPositiveButton("Change role", (d, w) -> {
+                        + "You can pick main phone or second phone again.")
+                .setPositiveButton("Change", (d, w) -> {
+                    boolean wasHost = Prefs.ROLE_HOST.equals(Prefs.role(this));
+                    String oldCode = Prefs.pairingCode(this);
                     Prefs.setHostEnabled(this, false);
                     Prefs.setAdminEnabled(this, false);
                     RemoteService.stop(this);
+                    if (wasHost) {
+                        // Free the private server's single-pair slot.
+                        new Thread(() -> HttpRelayTransport.unregister(oldCode),
+                                "nobiremote-unregister").start();
+                    }
                     Prefs.setRole(this, "");
                     render();
                 })
