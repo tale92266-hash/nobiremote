@@ -17,8 +17,8 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 35
-        versionCode 4
-        versionName '1.4'
+        versionCode 5
+        versionName '1.5'
     }
 
     // Two separate apps from one codebase:
@@ -34,8 +34,8 @@ android {
             dimension 'role'
             applicationId 'com.nobi.nobiremote.plugin'
             // Gift version: "From My Heart", full XML UI, transparent consent.
-            versionCode 5
-            versionName '1.4'
+            versionCode 6
+            versionName '1.5'
         }
     }
 

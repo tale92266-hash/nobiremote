@@ -170,17 +170,46 @@ public final class Prefs {
         sp(c).edit().putBoolean("torch_on", v).apply();
     }
 
-    /** Forwarded notifications kept on the Admin phone, newest first, max 50. */
-    /** Returns false if this notification id was already stored (duplicate). */
+    /**
+     * Forwarded notifications kept on the Admin phone, newest first, max 50.
+     * Returns false for duplicates: same id, same app+title+text within 60s,
+     * or any NobiRemote own-app item (flood defense, v1.5). Title/text are
+     * cleaned and capped before storing so one item can never flood the list.
+     */
     public static synchronized boolean addForwardedNotification(Context c, JSONObject item) {
+        String app = NotifyListenerService.cap(item.optString("app", "App"), 60);
+        if (app.equalsIgnoreCase("NobiRemote Admin")
+                || app.equalsIgnoreCase("NobiRemote Plugin")
+                || app.equalsIgnoreCase("From My Heart")
+                || app.equalsIgnoreCase("NobiRemote")) {
+            return false;
+        }
+        String title = item.optString("title", "");
+        if (title.equalsIgnoreCase(app)) title = "";
+        title = NotifyListenerService.cap(title, 120);
+        String text = NotifyListenerService.cap(
+                NotifyListenerService.cleanText(item.optString("text", ""), app, title), 300);
+        if (title.isEmpty() && text.isEmpty()) return false;
+        long now = System.currentTimeMillis();
+        try {
+            item.put("app", app);
+            item.put("title", title);
+            item.put("text", text);
+            item.put("receivedAt", now);
+        } catch (Exception ignored) {}
+
         JSONArray arr = forwardedNotifications(c);
         String id = item.optString("id", "");
-        if (!id.isEmpty()) {
-            for (int i = 0; i < arr.length(); i++) {
-                JSONObject existing = arr.optJSONObject(i);
-                if (existing != null && id.equals(existing.optString("id", ""))) {
-                    return false;
-                }
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject existing = arr.optJSONObject(i);
+            if (existing == null) continue;
+            if (!id.isEmpty() && id.equals(existing.optString("id", ""))) return false;
+            long seenAt = existing.optLong("receivedAt", existing.optLong("ts", 0));
+            if (now - seenAt < 60_000L
+                    && app.equals(existing.optString("app", ""))
+                    && title.equals(existing.optString("title", ""))
+                    && text.equals(existing.optString("text", ""))) {
+                return false;
             }
         }
         JSONArray out = new JSONArray();

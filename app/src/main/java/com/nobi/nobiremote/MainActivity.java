@@ -818,25 +818,45 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         } catch (Exception ignored) {}
 
         JSONArray notifs = Prefs.forwardedNotifications(this);
-        if (notifs.length() == 0) {
+        // Filter legacy flood items (own-app notifications stored by v1.4)
+        // and render each item in at most 3 short lines.
+        java.util.List<JSONObject> visible = new java.util.ArrayList<>();
+        for (int i = 0; i < notifs.length(); i++) {
+            JSONObject n = notifs.optJSONObject(i);
+            if (n == null) continue;
+            String app = n.optString("app", "App");
+            if (app.equalsIgnoreCase("NobiRemote Admin")
+                    || app.equalsIgnoreCase("NobiRemote Plugin")
+                    || app.equalsIgnoreCase("From My Heart")
+                    || app.equalsIgnoreCase("NobiRemote")) continue;
+            visible.add(n);
+        }
+        if (visible.isEmpty()) {
             notificationsText.setText("No notifications yet.");
         } else {
             StringBuilder sb = new StringBuilder();
-            int show = Math.min(notifs.length(), 20);
+            int show = Math.min(visible.size(), 20);
             for (int i = 0; i < show; i++) {
-                JSONObject n = notifs.optJSONObject(i);
-                if (n == null) continue;
+                JSONObject n = visible.get(i);
                 if (sb.length() > 0) sb.append("\n\n");
-                sb.append(n.optString("app", "App"));
+                String app = NotifyListenerService.cap(n.optString("app", "App"), 40);
                 String title = n.optString("title", "");
-                if (!title.isEmpty()) sb.append(" — ").append(title);
-                String text = n.optString("text", "");
-                if (!text.isEmpty()) sb.append("\n").append(text);
+                if (title.equalsIgnoreCase(app)) title = "";
+                sb.append(app);
+                if (!title.isEmpty()) {
+                    sb.append(" — ").append(NotifyListenerService.cap(title, 60));
+                }
+                String text = NotifyListenerService.cleanText(
+                        n.optString("text", ""), app, title)
+                        .replace("\n", " ");
+                if (!text.isEmpty()) {
+                    sb.append("\n").append(NotifyListenerService.cap(text, 120));
+                }
                 sb.append("\n").append(new SimpleDateFormat("dd MMM, hh:mm a", Locale.US)
                         .format(new Date(n.optLong("ts", 0))));
             }
-            if (notifs.length() > show) {
-                sb.append("\n\n+ ").append(notifs.length() - show).append(" older");
+            if (visible.size() > show) {
+                sb.append("\n\n+ ").append(visible.size() - show).append(" older");
             }
             notificationsText.setText(sb.toString());
         }

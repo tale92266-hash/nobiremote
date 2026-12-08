@@ -285,7 +285,8 @@
                 android:layout_height="wrap_content" android:text="@string/admin_notifications_title" />
             <TextView android:id="@+id/admin_notifications_text" style="@style/AdminSubtitleText"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" />
+                android:layout_marginTop="10dp" android:ellipsize="end"
+                android:maxLines="63" />
             <Button android:id="@+id/admin_clear_notifications" style="@style/AdminGhostButton"
                 android:layout_width="match_parent" android:layout_height="@dimen/small_button_height"
                 android:layout_marginTop="12dp" android:text="@string/admin_clear_notifications" />

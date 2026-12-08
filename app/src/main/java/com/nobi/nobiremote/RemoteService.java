@@ -55,9 +55,13 @@ public class RemoteService extends Service implements Transport.Listener {
 
     private static final int NOTIF_ID = 1001;
     private static final int FSI_NOTIF_ID = 1002;
+    /** ONE reused id for forwarded notifications: replace, never stack. */
+    private static final int FORWARDED_NOTIF_ID = 2000;
     private static final String CH_CONNECTION = "connection";
     private static final String CH_ALERTS = "alerts";
-    private static final String CH_FORWARDED = "forwarded";
+    // New channel id so the low importance actually applies on phones where
+    // the old "forwarded" channel was already created at default importance.
+    private static final String CH_FORWARDED = "forwarded_low";
     public static final String ACTION_STOP = "com.nobi.nobiremote.STOP";
     public static final String ACTION_RESTART = "com.nobi.nobiremote.RESTART";
 
@@ -73,7 +77,6 @@ public class RemoteService extends Service implements Transport.Listener {
     private final ExecutorService commandExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ReplayGuard replayGuard = new ReplayGuard();
-    private int forwardedNotifId = 2000;
 
     // Ring state
     private Ringtone ringtone;
@@ -749,7 +752,7 @@ public class RemoteService extends Service implements Transport.Listener {
         nm.createNotificationChannel(new NotificationChannel(
                 CH_ALERTS, "Remote actions", NotificationManager.IMPORTANCE_HIGH));
         nm.createNotificationChannel(new NotificationChannel(
-                CH_FORWARDED, "Forwarded notifications", NotificationManager.IMPORTANCE_DEFAULT));
+                CH_FORWARDED, "Forwarded notifications", NotificationManager.IMPORTANCE_LOW));
     }
 
     private Notification.Builder notificationBuilder(String channel) {
@@ -797,17 +800,22 @@ public class RemoteService extends Service implements Transport.Listener {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT
                 | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
-        PendingIntent pi = PendingIntent.getActivity(this, forwardedNotifId, open, flags);
+        PendingIntent pi = PendingIntent.getActivity(this, FORWARDED_NOTIF_ID, open, flags);
+        String heading = title.isEmpty() || title.equalsIgnoreCase(app)
+                ? app : app + ": " + title;
         Notification notification = notificationBuilder(CH_FORWARDED)
                 .setSmallIcon(R.drawable.ic_bell)
-                .setContentTitle(app + (title.isEmpty() ? "" : ": " + title))
-                .setContentText(text)
-                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setContentTitle(NotifyListenerService.cap(heading, 120))
+                .setContentText(NotifyListenerService.cap(text, 300))
                 .setContentIntent(pi)
                 .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setPriority(Notification.PRIORITY_LOW)
                 .build();
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (nm != null) nm.notify(forwardedNotifId++, notification);
+        // Same id every time: the shade shows ONE forwarded notification,
+        // replaced by the newest, never a stack.
+        if (nm != null) nm.notify(FORWARDED_NOTIF_ID, notification);
     }
 
     private void notifyUi() {

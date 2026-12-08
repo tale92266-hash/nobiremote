@@ -1,4 +1,12 @@
-# NobiRemote v1.4 (Admin + From My Heart Plugin, full XML UI)
+# NobiRemote v1.5 (Admin + From My Heart Plugin, full XML UI)
+
+**v1.5 notification flood fix:** the Plugin never forwards notifications from
+any NobiRemote package (forwarding the Admin app's own notifications created
+a self-amplifying loop), ongoing/foreground-service and group-summary
+notifications are skipped, identical notifications within 60 seconds are
+suppressed on both phones, title/text are capped, the Admin shade reuses one
+low-importance notification (replaced, never stacked), and each dashboard
+item renders in at most 3 short lines.
 
 Control your second phone from your main phone — small useful things, no screen sharing.
 
