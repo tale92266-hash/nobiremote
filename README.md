@@ -1,4 +1,4 @@
-# NobiRemote v1.3 (Admin v1.2 + From My Heart Plugin v1.3)
+# NobiRemote v1.4 (Admin + From My Heart Plugin, full XML UI)
 
 Control your second phone from your main phone — small useful things, no screen sharing.
 
@@ -13,7 +13,12 @@ Two separate apps:
   **main phone**. Opens straight to pairing-code entry / dashboard.
 - **From My Heart** (`com.nobi.nobiremote.plugin`, the Plugin app) — install
   on the **gift/second phone**. Opens to XML love-letter pages, then a clear
-  consent screen, then Start, pairing code and permissions.
+  consent screen, then a ready-to-connect screen with guided permission setup.
+
+**v1.4: every screen of both apps is XML-based** (`res/layout/*.xml` with XML
+drawables/colors/strings/dimens/styles; code only binds views). Plugin has a
+fresh warm rose/cream romantic theme; Admin has a fresh deep navy/teal
+dashboard showing her phone details prominently with all controls.
 
 Each app does only its own job: Admin has no accessibility service, no
 notification-listener service and no boot receiver; Plugin has no dashboard.
@@ -62,7 +67,7 @@ phones:
 
 ## Setup
 
-### Gift/second phone — From My Heart (Plugin v1.3)
+### Gift/second phone — From My Heart (Plugin v1.4)
 
 1. Install **From My Heart**, open it. It shows four love-letter pages
    (XML UI, tap **Next** through them; later opens go straight to the main
@@ -72,13 +77,18 @@ phones:
    torch, volume/ringer, ring, brightness, lock, notifications, location).
    Nothing connects and no permission is requested before **I agree**.
    **Not now** leaves the app inert (letters only).
-3. After agreeing, tap **Start**.
-4. Grant the permissions in the checklist, one by one — each row opens the
-   right settings page:
-   notifications, location (Allow all the time), accessibility helper,
+3. After agreeing, the app starts connecting right away and immediately asks
+   for the runtime permissions (notifications, location). The main screen
+   shows **Ready to connect** with the pairing code big and clear.
+4. Finish the guided setup: tap **Continue setup** (or each row's **Open**)
+   and grant the special-access permissions one by one in Settings —
+   background location (Allow all the time), accessibility helper,
    notification access, modify system settings, Do Not Disturb access,
-   ignore battery optimization, full-screen intent.
+   ignore battery optimization, full-screen intent. Each row ticks itself
+   when you come back. Android requires her own taps for these; nothing is
+   auto-granted.
 5. Note the pairing code (or tap **Copy code**) and give it to Sam.
+   Later opens go straight to the ready screen and auto-resume if it was on.
 6. **Keep mobile data ON** on this phone. If Wi-Fi is turned off remotely and
    mobile data is also off, commands cannot reach the phone. Keep it charged
    and connected to the internet.
@@ -134,6 +144,10 @@ any running Host connection until consent is given.
   `Crypto`, `ReplayGuard`, `DeviceState`, accessibility + notification listener services).
 - `app/src/admin/` / `app/src/plugin/` — per-app manifest + `Variant.java`
   (fixed role; no role choice in either app).
-- `app/src/main/res/layout/activity_gift.xml` /
-  `activity_consent.xml` — XML gift letters + transparent consent UI.
+- `app/src/main/res/layout/` — full XML UI for both apps:
+  `activity_gift.xml` (love letters), `activity_consent.xml` (transparent
+  consent), `activity_plugin_main.xml` (ready/setup), 
+  `activity_admin_pairing.xml`, `activity_admin_dashboard.xml`
+  (phone details + all controls). XML drawables/colors/strings/dimens/styles
+  in `res/drawable/` + `res/values/`; `MainActivity` only binds views.
 - `server/` — your private relay server (Node.js, zero dependencies) + security tests.

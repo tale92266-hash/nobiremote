@@ -11,6 +11,17 @@
         <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="android:fontFamily">sans</item>
     </style>
+    <style name="Theme.NobiRemote.Plugin" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/plugin_bg_top</item>
+        <item name="android:colorBackground">@color/plugin_bg_top</item>
+        <item name="android:statusBarColor">@color/plugin_bg_top</item>
+        <item name="android:navigationBarColor">@color/plugin_bg_bottom</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/gift_accent</item>
+        <item name="android:textColorPrimary">@color/gift_text</item>
+        <item name="android:textColorSecondary">@color/gift_text_secondary</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
     <style name="Theme.NobiRemote.Trampoline" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowNoTitle">true</item>

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Manual APK build (aapt2 + javac + d8 + zipalign + apksigner) for BOTH apps:
 #   NobiRemote Admin  (com.nobi.nobiremote.admin)  — main phone
-#   From My Heart     (com.nobi.nobiremote.plugin) — gift phone, v1.3
+#   From My Heart     (com.nobi.nobiremote.plugin) — gift phone
+# v1.4: full XML-based UI for both apps.
 # The Gradle build (./gradlew :app:assembleAdminDebug :app:assemblePluginDebug)
 # is the primary route; this script exists for environments where the Gradle
 # daemon cannot run. Produces complete, unshrunk debug APKs signed with the
@@ -121,5 +122,5 @@ build_variant() {
     echo "APK: $out_apk"
 }
 
-build_variant admin  com.nobi.nobiremote.admin  NobiRemote-Admin-v1.2.apk 3 1.2
-build_variant plugin com.nobi.nobiremote.plugin NobiRemote-Plugin-v1.3.apk 4 1.3
+build_variant admin  com.nobi.nobiremote.admin  NobiRemote-Admin-v1.4.apk 4 1.4
+build_variant plugin com.nobi.nobiremote.plugin NobiRemote-Plugin-v1.4.apk 5 1.4

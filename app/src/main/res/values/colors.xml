@@ -1,19 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0E141B</color>
-    <color name="surface">#18222D</color>
-    <color name="surface_variant">#202D3A</color>
-    <color name="outline">#2C3B4A</color>
-    <color name="text_primary">#F2F6FA</color>
-    <color name="text_secondary">#9FB0C0</color>
-    <color name="accent">#2FBF71</color>
-    <color name="accent_dark">#14532D</color>
+    <!-- Admin: deep navy / teal -->
+    <color name="bg">#07131F</color>
+    <color name="admin_bg_top">#0B2233</color>
+    <color name="admin_bg_bottom">#06101A</color>
+    <color name="surface">#102A3D</color>
+    <color name="surface_variant">#17384F</color>
+    <color name="outline">#24506B</color>
+    <color name="text_primary">#F2F8FB</color>
+    <color name="text_secondary">#A8C0CF</color>
+    <color name="accent">#2DD4BF</color>
+    <color name="accent_dark">#0F766E</color>
+    <color name="on_accent">#04211D</color>
     <color name="warning">#F5B544</color>
-    <color name="error">#F26D6D</color>
-    <color name="launcher_bg">#0E2A1D</color>
+    <color name="error">#FB7185</color>
+    <color name="launcher_bg">#0B2233</color>
+    <!-- Plugin: warm rose / cream -->
     <color name="gift_launcher_bg">#2A0E24</color>
-    <color name="gift_text">#FFF5F8</color>
-    <color name="gift_text_secondary">#F3C6D6</color>
-    <color name="gift_accent">#F7A8C4</color>
-    <color name="gift_on_accent">#3B0A1E</color>
+    <color name="plugin_bg_top">#FFF7F0</color>
+    <color name="plugin_bg_bottom">#FFE4EC</color>
+    <color name="plugin_surface">#FFFFFF</color>
+    <color name="plugin_surface_soft">#FFF0F5</color>
+    <color name="plugin_outline">#F3C6D6</color>
+    <color name="gift_text">#3B1028</color>
+    <color name="gift_text_secondary">#7A4A5E</color>
+    <color name="gift_accent">#E11D63</color>
+    <color name="gift_accent_soft">#F7A8C4</color>
+    <color name="gift_on_accent">#FFFFFF</color>
+    <color name="plugin_success">#15803D</color>
+    <color name="plugin_warning">#B45309</color>
+    <color name="plugin_error">#BE123C</color>
 </resources>

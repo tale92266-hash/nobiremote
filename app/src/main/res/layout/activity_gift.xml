@@ -1,75 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Gift love-letter pages (Plugin only). Inflated by MainActivity;
-     page title/letter/dots are bound in code. One inset mechanism:
-     fitsSystemWindows on the root. -->
+<!-- Love-letter pages (Plugin). One inset mechanism: fitsSystemWindows root. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_gift"
-    android:fillViewport="true"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_gift" android:fillViewport="true"
     android:fitsSystemWindows="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <ImageView
-            android:id="@+id/gift_heart"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:layout_marginTop="24dp"
-            android:contentDescription="@string/gift_heart_desc"
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_horizontal" android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+        <ImageView android:id="@+id/gift_heart" android:layout_width="76dp" android:layout_height="76dp"
+            android:layout_marginTop="28dp" android:contentDescription="@string/gift_heart_desc"
             android:src="@drawable/ic_heart" />
-
-        <TextView
-            android:id="@+id/gift_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:gravity="center"
-            android:textColor="@color/gift_text"
-            android:textSize="28sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_gift_card"
-            android:orientation="vertical"
-            android:padding="22dp">
-
-            <TextView
-                android:id="@+id/gift_letter"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="serif"
-                android:lineSpacingMultiplier="1.35"
-                android:textColor="@color/gift_text"
+        <TextView android:id="@+id/gift_title" style="@style/PluginTitleText"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:gravity="center" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:background="@drawable/bg_gift_card"
+            android:orientation="vertical" android:padding="24dp">
+            <TextView android:id="@+id/gift_letter" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:fontFamily="serif"
+                android:lineSpacingMultiplier="1.4" android:textColor="@color/gift_text"
                 android:textSize="17sp" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/gift_dots"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:textColor="@color/gift_accent"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/gift_next"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_gift_button"
-            android:text="@string/gift_next"
-            android:textAllCaps="false"
-            android:textColor="@color/gift_on_accent"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+        <TextView android:id="@+id/gift_dots" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:textColor="@color/gift_accent" android:textSize="16sp" />
+        <Button android:id="@+id/gift_next" style="@style/PluginPrimaryButton"
+            android:layout_width="match_parent" android:layout_height="@dimen/button_height"
+            android:layout_marginTop="16dp" android:text="@string/gift_next" />
     </LinearLayout>
 </ScrollView>

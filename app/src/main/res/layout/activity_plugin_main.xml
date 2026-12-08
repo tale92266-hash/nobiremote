@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plugin ready/setup screen. One inset mechanism: fitsSystemWindows root. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_gift" android:fillViewport="true"
+    android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="@dimen/screen_padding">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="48dp" android:layout_height="48dp"
+                android:contentDescription="@string/gift_heart_desc" android:src="@drawable/ic_heart" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/PluginTitleText" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/plugin_title" />
+                <TextView style="@style/PluginSubtitleText" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/plugin_subtitle" />
+            </LinearLayout>
+        </LinearLayout>
+        <Button android:id="@+id/plugin_read_letters" style="@style/PluginGhostButton"
+            android:layout_width="match_parent" android:layout_height="@dimen/small_button_height"
+            android:layout_marginTop="14dp" android:text="@string/gift_read_again" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:background="@drawable/bg_gift_card"
+            android:orientation="vertical" android:padding="@dimen/card_padding">
+            <TextView style="@style/PluginSectionText" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/plugin_ready_title" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <ImageView android:id="@+id/plugin_status_dot" android:layout_width="12dp"
+                    android:layout_height="12dp" android:contentDescription="@null"
+                    android:src="@drawable/dot_gray" />
+                <TextView android:id="@+id/plugin_status_text" android:layout_width="0dp"
+                    android:layout_height="wrap_content" android:layout_marginStart="10dp"
+                    android:layout_weight="1" android:textColor="@color/gift_text"
+                    android:textSize="16sp" android:textStyle="bold" />
+            </LinearLayout>
+            <TextView android:id="@+id/plugin_status_sub" style="@style/PluginSubtitleText"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="18dp" android:text="@string/plugin_pairing_hint"
+                android:textColor="@color/gift_text_secondary" android:textSize="13sp"
+                android:textStyle="bold" />
+            <TextView android:id="@+id/plugin_pairing_code" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:background="@drawable/bg_gift_card_soft" android:fontFamily="monospace"
+                android:gravity="center" android:paddingTop="16dp" android:paddingBottom="16dp"
+                android:textColor="@color/gift_text" android:textSize="25sp"
+                android:textStyle="bold" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:orientation="horizontal">
+                <Button android:id="@+id/plugin_copy_code" style="@style/PluginPrimaryButton"
+                    android:layout_width="0dp" android:layout_height="@dimen/small_button_height"
+                    android:layout_marginEnd="8dp" android:layout_weight="1"
+                    android:text="@string/plugin_copy_code" />
+                <Button android:id="@+id/plugin_new_code" style="@style/PluginGhostButton"
+                    android:layout_width="0dp" android:layout_height="@dimen/small_button_height"
+                    android:layout_weight="1" android:text="@string/plugin_new_code" />
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:text="@string/plugin_code_secret"
+                android:textColor="@color/plugin_warning" android:textSize="13sp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:orientation="horizontal">
+                <Button android:id="@+id/plugin_start" style="@style/PluginPrimaryButton"
+                    android:layout_width="0dp" android:layout_height="@dimen/button_height"
+                    android:layout_marginEnd="8dp" android:layout_weight="1"
+                    android:text="@string/plugin_start" />
+                <Button android:id="@+id/plugin_stop" style="@style/PluginGhostButton"
+                    android:layout_width="0dp" android:layout_height="@dimen/button_height"
+                    android:layout_weight="1" android:text="@string/plugin_stop"
+                    android:textColor="@color/plugin_error" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_gap" android:background="@drawable/bg_gift_card"
+            android:orientation="vertical" android:padding="@dimen/card_padding">
+            <TextView style="@style/PluginSectionText" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/plugin_setup_title" />
+            <TextView android:id="@+id/plugin_setup_progress" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:textColor="@color/gift_text" android:textSize="16sp"
+                android:textStyle="bold" />
+            <TextView style="@style/PluginSubtitleText" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:text="@string/plugin_setup_subtitle" />
+            <Button android:id="@+id/plugin_continue_setup" style="@style/PluginPrimaryButton"
+                android:layout_width="match_parent" android:layout_height="@dimen/small_button_height"
+                android:layout_marginTop="12dp" android:text="@string/plugin_continue_setup" />
+            
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingTop="10dp" android:paddingBottom="10dp">
+                <ImageView android:id="@+id/perm_notifications_icon" android:layout_width="@dimen/icon_chip"
+                    android:layout_height="@dimen/icon_chip" android:background="@drawable/bg_plugin_chip"
+                    android:contentDescription="@null" android:padding="11dp"
+                    android:src="@drawable/ic_warning" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:layout_marginEnd="8dp"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_notifications" android:textColor="@color/gift_text"
+                        android:textSize="15sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_notifications_desc" android:textColor="@color/gift_text_secondary"
+                        android:textSize="12sp" />
+                    <TextView android:id="@+id/perm_notifications_status" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/perm_not_granted"
+                        android:textColor="@color/plugin_warning" android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <Button android:id="@+id/perm_notifications_open" style="@style/PluginGhostButton"
+                    android:layout_width="wrap_content" android:layout_height="@dimen/small_button_height"
+                    android:minWidth="76dp" android:text="@string/perm_open" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingTop="10dp" android:paddingBottom="10dp">
+                <ImageView android:id="@+id/perm_location_icon" android:layout_width="@dimen/icon_chip"
+                    android:layout_height="@dimen/icon_chip" android:background="@drawable/bg_plugin_chip"
+                    android:contentDescription="@null" android:padding="11dp"
+                    android:src="@drawable/ic_warning" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:layout_marginEnd="8dp"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_location" android:textColor="@color/gift_text"
+                        android:textSize="15sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_location_desc" android:textColor="@color/gift_text_secondary"
+                        android:textSize="12sp" />
+                    <TextView android:id="@+id/perm_location_status" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/perm_not_granted"
+                        android:textColor="@color/plugin_warning" android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <Button android:id="@+id/perm_location_open" style="@style/PluginGhostButton"
+                    android:layout_width="wrap_content" android:layout_height="@dimen/small_button_height"
+                    android:minWidth="76dp" android:text="@string/perm_open" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingTop="10dp" android:paddingBottom="10dp">
+                <ImageView android:id="@+id/perm_accessibility_icon" android:layout_width="@dimen/icon_chip"
+                    android:layout_height="@dimen/icon_chip" android:background="@drawable/bg_plugin_chip"
+                    android:contentDescription="@null" android:padding="11dp"
+                    android:src="@drawable/ic_warning" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:layout_marginEnd="8dp"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_accessibility" android:textColor="@color/gift_text"
+                        android:textSize="15sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_accessibility_desc" android:textColor="@color/gift_text_secondary"
+                        android:textSize="12sp" />
+                    <TextView android:id="@+id/perm_accessibility_status" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/perm_not_granted"
+                        android:textColor="@color/plugin_warning" android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <Button android:id="@+id/perm_accessibility_open" style="@style/PluginGhostButton"
+                    android:layout_width="wrap_content" android:layout_height="@dimen/small_button_height"
+                    android:minWidth="76dp" android:text="@string/perm_open" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingTop="10dp" android:paddingBottom="10dp">
+                <ImageView android:id="@+id/perm_notification_access_icon" android:layout_width="@dimen/icon_chip"
+                    android:layout_height="@dimen/icon_chip" android:background="@drawable/bg_plugin_chip"
+                    android:contentDescription="@null" android:padding="11dp"
+                    android:src="@drawable/ic_warning" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:layout_marginEnd="8dp"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_notification_access" android:textColor="@color/gift_text"
+                        android:textSize="15sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_notification_access_desc" android:textColor="@color/gift_text_secondary"
+                        android:textSize="12sp" />
+                    <TextView android:id="@+id/perm_notification_access_status" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/perm_not_granted"
+                        android:textColor="@color/plugin_warning" android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <Button android:id="@+id/perm_notification_access_open" style="@style/PluginGhostButton"
+                    android:layout_width="wrap_content" android:layout_height="@dimen/small_button_height"
+                    android:minWidth="76dp" android:text="@string/perm_open" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingTop="10dp" android:paddingBottom="10dp">
+                <ImageView android:id="@+id/perm_write_settings_icon" android:layout_width="@dimen/icon_chip"
+                    android:layout_height="@dimen/icon_chip" android:background="@drawable/bg_plugin_chip"
+                    android:contentDescription="@null" android:padding="11dp"
+                    android:src="@drawable/ic_warning" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:layout_marginEnd="8dp"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_write_settings" android:textColor="@color/gift_text"
+                        android:textSize="15sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_write_settings_desc" android:textColor="@color/gift_text_secondary"
+                        android:textSize="12sp" />
+                    <TextView android:id="@+id/perm_write_settings_status" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/perm_not_granted"
+                        android:textColor="@color/plugin_warning" android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <Button android:id="@+id/perm_write_settings_open" style="@style/PluginGhostButton"
+                    android:layout_width="wrap_content" android:layout_height="@dimen/small_button_height"
+                    android:minWidth="76dp" android:text="@string/perm_open" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingTop="10dp" android:paddingBottom="10dp">
+                <ImageView android:id="@+id/perm_dnd_icon" android:layout_width="@dimen/icon_chip"
+                    android:layout_height="@dimen/icon_chip" android:background="@drawable/bg_plugin_chip"
+                    android:contentDescription="@null" android:padding="11dp"
+                    android:src="@drawable/ic_warning" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:layout_marginEnd="8dp"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_dnd" android:textColor="@color/gift_text"
+                        android:textSize="15sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_dnd_desc" android:textColor="@color/gift_text_secondary"
+                        android:textSize="12sp" />
+                    <TextView android:id="@+id/perm_dnd_status" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/perm_not_granted"
+                        android:textColor="@color/plugin_warning" android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <Button android:id="@+id/perm_dnd_open" style="@style/PluginGhostButton"
+                    android:layout_width="wrap_content" android:layout_height="@dimen/small_button_height"
+                    android:minWidth="76dp" android:text="@string/perm_open" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingTop="10dp" android:paddingBottom="10dp">
+                <ImageView android:id="@+id/perm_battery_icon" android:layout_width="@dimen/icon_chip"
+                    android:layout_height="@dimen/icon_chip" android:background="@drawable/bg_plugin_chip"
+                    android:contentDescription="@null" android:padding="11dp"
+                    android:src="@drawable/ic_warning" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:layout_marginEnd="8dp"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_battery" android:textColor="@color/gift_text"
+                        android:textSize="15sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_battery_desc" android:textColor="@color/gift_text_secondary"
+                        android:textSize="12sp" />
+                    <TextView android:id="@+id/perm_battery_status" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/perm_not_granted"
+                        android:textColor="@color/plugin_warning" android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <Button android:id="@+id/perm_battery_open" style="@style/PluginGhostButton"
+                    android:layout_width="wrap_content" android:layout_height="@dimen/small_button_height"
+                    android:minWidth="76dp" android:text="@string/perm_open" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingTop="10dp" android:paddingBottom="10dp">
+                <ImageView android:id="@+id/perm_fullscreen_icon" android:layout_width="@dimen/icon_chip"
+                    android:layout_height="@dimen/icon_chip" android:background="@drawable/bg_plugin_chip"
+                    android:contentDescription="@null" android:padding="11dp"
+                    android:src="@drawable/ic_warning" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:layout_marginEnd="8dp"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_fullscreen" android:textColor="@color/gift_text"
+                        android:textSize="15sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/perm_fullscreen_desc" android:textColor="@color/gift_text_secondary"
+                        android:textSize="12sp" />
+                    <TextView android:id="@+id/perm_fullscreen_status" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/perm_not_granted"
+                        android:textColor="@color/plugin_warning" android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <Button android:id="@+id/perm_fullscreen_open" style="@style/PluginGhostButton"
+                    android:layout_width="wrap_content" android:layout_height="@dimen/small_button_height"
+                    android:minWidth="76dp" android:text="@string/perm_open" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_gap" android:background="@drawable/bg_gift_card"
+            android:orientation="vertical" android:padding="@dimen/card_padding">
+            <TextView style="@style/PluginSectionText" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/plugin_device_name" />
+            <EditText android:id="@+id/plugin_device_name_input" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:background="@drawable/bg_plugin_input" android:hint="@string/plugin_device_name"
+                android:inputType="text" android:minHeight="@dimen/small_button_height"
+                android:paddingStart="14dp" android:paddingEnd="14dp" android:singleLine="true"
+                android:textColor="@color/gift_text" android:textColorHint="@color/gift_text_secondary"
+                android:textSize="16sp" />
+            <Button android:id="@+id/plugin_save_name" style="@style/PluginGhostButton"
+                android:layout_width="match_parent" android:layout_height="@dimen/small_button_height"
+                android:layout_marginTop="10dp" android:text="@string/plugin_save_name" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_gap" android:background="@drawable/bg_gift_card"
+            android:orientation="vertical" android:padding="@dimen/card_padding">
+            <TextView style="@style/PluginSectionText" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/plugin_important_title" />
+            <TextView style="@style/PluginSubtitleText" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:text="@string/plugin_important" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_gap" android:background="@drawable/bg_gift_card"
+            android:orientation="vertical" android:padding="@dimen/card_padding">
+            <TextView style="@style/PluginSectionText" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/plugin_choice_title" />
+            <TextView style="@style/PluginSubtitleText" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:text="@string/plugin_choice_text" />
+            <Button android:id="@+id/plugin_withdraw" style="@style/PluginGhostButton"
+                android:layout_width="match_parent" android:layout_height="@dimen/small_button_height"
+                android:layout_marginTop="12dp" android:text="@string/plugin_withdraw"
+                android:textColor="@color/plugin_error" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

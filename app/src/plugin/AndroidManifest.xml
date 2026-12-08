@@ -35,7 +35,8 @@
         android:icon="@mipmap/ic_launcher_plugin"
         android:roundIcon="@mipmap/ic_launcher_plugin_round"
         android:label="From My Heart"
-        tools:replace="android:icon,android:roundIcon,android:label">
+        android:theme="@style/Theme.NobiRemote.Plugin"
+        tools:replace="android:icon,android:roundIcon,android:label,android:theme">
 
         <activity
             android:name=".TrampolineActivity"
