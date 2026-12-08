@@ -1,4 +1,4 @@
-# NobiRemote v1.2
+# NobiRemote v1.3 (Admin v1.2 + From My Heart Plugin v1.3)
 
 Control your second phone from your main phone — small useful things, no screen sharing.
 
@@ -11,8 +11,9 @@ Two separate apps:
 
 - **NobiRemote Admin** (`com.nobi.nobiremote.admin`) — install on your
   **main phone**. Opens straight to pairing-code entry / dashboard.
-- **NobiRemote Plugin** (`com.nobi.nobiremote.plugin`) — install on your
-  **second phone**. Opens straight to Start, pairing code and permissions.
+- **From My Heart** (`com.nobi.nobiremote.plugin`, the Plugin app) — install
+  on the **gift/second phone**. Opens to XML love-letter pages, then a clear
+  consent screen, then Start, pairing code and permissions.
 
 Each app does only its own job: Admin has no accessibility service, no
 notification-listener service and no boot receiver; Plugin has no dashboard.
@@ -61,18 +62,32 @@ phones:
 
 ## Setup
 
-### Second phone — NobiRemote Plugin
+### Gift/second phone — From My Heart (Plugin v1.3)
 
-1. Install **NobiRemote Plugin**, open it.
-2. Tap **Start**.
-3. Grant the permissions in the checklist — each row opens the right settings page:
+1. Install **From My Heart**, open it. It shows four love-letter pages
+   (XML UI, tap **Next** through them; later opens go straight to the main
+   screen, with a **Read the letters again** button).
+2. Read the **"Before we begin"** consent screen. It plainly lists exactly
+   what Sam's Admin app can see and do (battery/device info, Wi-Fi/hotspot,
+   torch, volume/ringer, ring, brightness, lock, notifications, location).
+   Nothing connects and no permission is requested before **I agree**.
+   **Not now** leaves the app inert (letters only).
+3. After agreeing, tap **Start**.
+4. Grant the permissions in the checklist, one by one — each row opens the
+   right settings page:
    notifications, location (Allow all the time), accessibility helper,
    notification access, modify system settings, Do Not Disturb access,
    ignore battery optimization, full-screen intent.
-4. Note the pairing code (or tap **Copy code**).
-5. **Keep mobile data ON** on this phone. If Wi-Fi is turned off remotely and
+5. Note the pairing code (or tap **Copy code**) and give it to Sam.
+6. **Keep mobile data ON** on this phone. If Wi-Fi is turned off remotely and
    mobile data is also off, commands cannot reach the phone. Keep it charged
    and connected to the internet.
+
+Consent is persisted. The main screen always shows **Stop**, plus
+**Withdraw consent and disconnect**, which stops the connection,
+unregisters from the private server and returns the app to the consent
+screen. Upgrading from Plugin v1.2 without recorded consent also stops
+any running Host connection until consent is given.
 
 ### Main phone — NobiRemote Admin
 
@@ -119,4 +134,6 @@ phones:
   `Crypto`, `ReplayGuard`, `DeviceState`, accessibility + notification listener services).
 - `app/src/admin/` / `app/src/plugin/` — per-app manifest + `Variant.java`
   (fixed role; no role choice in either app).
+- `app/src/main/res/layout/activity_gift.xml` /
+  `activity_consent.xml` — XML gift letters + transparent consent UI.
 - `server/` — your private relay server (Node.js, zero dependencies) + security tests.

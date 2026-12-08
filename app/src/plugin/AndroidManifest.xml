@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- NobiRemote Plugin (second phone only): Start/Stop, pairing code,
-     permission checklist, accessibility helper, notification forwarding,
-     boot restart. -->
+<!-- From My Heart (Plugin, gift phone): XML love letters, clear consent
+     screen, then Start/Stop, pairing code, permission checklist,
+     accessibility helper, notification forwarding, boot restart.
+     Nothing connects before consent. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -33,7 +34,7 @@
     <application
         android:icon="@mipmap/ic_launcher_plugin"
         android:roundIcon="@mipmap/ic_launcher_plugin_round"
-        android:label="NobiRemote Plugin"
+        android:label="From My Heart"
         tools:replace="android:icon,android:roundIcon,android:label">
 
         <activity
@@ -59,7 +60,7 @@
         <service
             android:name=".NotifyListenerService"
             android:exported="true"
-            android:label="NobiRemote Plugin"
+            android:label="From My Heart"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

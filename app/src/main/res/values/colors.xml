@@ -11,4 +11,9 @@
     <color name="warning">#F5B544</color>
     <color name="error">#F26D6D</color>
     <color name="launcher_bg">#0E2A1D</color>
+    <color name="gift_launcher_bg">#2A0E24</color>
+    <color name="gift_text">#FFF5F8</color>
+    <color name="gift_text_secondary">#F3C6D6</color>
+    <color name="gift_accent">#F7A8C4</color>
+    <color name="gift_on_accent">#3B0A1E</color>
 </resources>

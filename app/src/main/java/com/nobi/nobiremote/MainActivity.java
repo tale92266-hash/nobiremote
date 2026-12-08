@@ -39,8 +39,10 @@ import java.util.Locale;
 
 /**
  * Single-activity UI, fixed per app at compile time (see Variant):
- * NobiRemote Admin opens straight to pairing-code entry / dashboard;
- * NobiRemote Plugin opens straight to Start, pairing code and permissions.
+ * NobiRemote Admin opens straight to pairing-code entry / dashboard.
+ * The Plugin app ("From My Heart") opens to XML love-letter pages, then a
+ * clear consent screen; the Host screen (Start, pairing code, permissions)
+ * is reachable only after consent, and nothing connects before it.
  * There is no role choice and the opposite screen is unreachable.
  * No server setting or relay jargon anywhere: the two phones connect through
  * Sam's private server automatically.
@@ -48,8 +50,12 @@ import java.util.Locale;
  * inset mechanism (fitsSystemWindows) so the header stays below the status bar.
  */
 public class MainActivity extends Activity implements RemoteService.UiListener {
+    private ScrollView mainScroll;
     private LinearLayout content;
     private String renderedSignature = "";
+    // Gift flow state (Plugin only): giftPage >= 0 shows that letter page.
+    private int giftPage = -1;
+    private boolean consentDeclined = false;
 
     // Dynamic view refs (Admin)
     private TextView adminConnText, adminHostStateText, batteryBigText, batterySubText;
@@ -73,8 +79,19 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         super.onCreate(savedInstanceState);
         // Role is fixed by which app this is; never chosen in the UI.
         Prefs.setRole(this, Variant.ROLE);
-        if (!Variant.IS_ADMIN && Prefs.pairingCode(this).isEmpty()) {
-            Prefs.savePairing(this, Crypto.generateCode(), Prefs.hostDeviceName(this));
+        if (!Variant.IS_ADMIN && !Prefs.giftConsent(this)) {
+            // Consent gate: before "I agree" nothing may connect. This also
+            // covers upgrades from v1.2 where the Host may have been left on.
+            if (Prefs.hostEnabled(this)) {
+                String oldCode = Prefs.pairingCode(this);
+                Prefs.setHostEnabled(this, false);
+                RemoteService.stop(this);
+                if (!oldCode.isEmpty()) {
+                    new Thread(() -> HttpRelayTransport.unregister(oldCode),
+                            "nobiremote-unregister").start();
+                }
+            }
+            if (!Prefs.giftLettersSeen(this)) giftPage = 0;
         }
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
@@ -85,7 +102,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         content.setPadding(pad, pad, pad, pad);
         scroll.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        setContentView(scroll);
+        mainScroll = scroll;
         render();
     }
 
@@ -129,16 +146,103 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
 
     private String signature() {
         return Variant.ROLE + "|" + (Prefs.pairingCode(this).isEmpty() ? 0 : 1)
-                + "|" + Prefs.hostEnabled(this) + "|" + Prefs.adminEnabled(this);
+                + "|" + Prefs.hostEnabled(this) + "|" + Prefs.adminEnabled(this)
+                + "|" + Prefs.giftConsent(this) + "|" + giftPage + "|" + consentDeclined;
     }
 
     private void render() {
         renderedSignature = signature();
+        if (!Variant.IS_ADMIN && giftPage >= 0) {
+            renderGift();
+            return;
+        }
+        if (!Variant.IS_ADMIN && !Prefs.giftConsent(this)) {
+            renderConsent();
+            return;
+        }
+        setContentView(mainScroll);
         content.removeAllViews();
         adminControls.clear();
         if (Variant.IS_ADMIN) renderAdmin();
         else renderHost();
         refreshDynamic();
+    }
+
+    // ================= Gift letters + consent (Plugin only, XML UI) =================
+
+    private static final int[] GIFT_TITLES = {
+            R.string.gift_title_1, R.string.gift_title_2,
+            R.string.gift_title_3, R.string.gift_title_4};
+    private static final int[] GIFT_LETTERS = {
+            R.string.gift_letter_1, R.string.gift_letter_2,
+            R.string.gift_letter_3, R.string.gift_letter_4};
+
+    private void renderGift() {
+        setContentView(R.layout.activity_gift);
+        int page = Math.min(giftPage, GIFT_TITLES.length - 1);
+        ((TextView) findViewById(R.id.gift_title)).setText(GIFT_TITLES[page]);
+        ((TextView) findViewById(R.id.gift_letter)).setText(GIFT_LETTERS[page]);
+        StringBuilder dots = new StringBuilder();
+        for (int i = 0; i < GIFT_TITLES.length; i++) {
+            if (i > 0) dots.append("  ");
+            dots.append(i == page ? "\u25CF" : "\u25CB");
+        }
+        ((TextView) findViewById(R.id.gift_dots)).setText(dots.toString());
+        Button next = findViewById(R.id.gift_next);
+        next.setText(page == GIFT_TITLES.length - 1
+                ? R.string.gift_continue : R.string.gift_next);
+        next.setOnClickListener(v -> {
+            if (page < GIFT_TITLES.length - 1) {
+                giftPage = page + 1;
+            } else {
+                giftPage = -1;
+                Prefs.setGiftLettersSeen(this, true);
+            }
+            render();
+        });
+    }
+
+    private void renderConsent() {
+        setContentView(R.layout.activity_consent);
+        TextView status = findViewById(R.id.consent_status);
+        if (consentDeclined) {
+            status.setText(R.string.consent_declined);
+            status.setVisibility(View.VISIBLE);
+        }
+        findViewById(R.id.consent_agree).setOnClickListener(v -> {
+            // The one and only consent point. Only after this may the
+            // pairing code be created and the Host screen reached.
+            consentDeclined = false;
+            Prefs.setGiftConsent(this, true);
+            Prefs.setGiftLettersSeen(this, true);
+            if (Prefs.pairingCode(this).isEmpty()) {
+                Prefs.savePairing(this, Crypto.generateCode(), Prefs.hostDeviceName(this));
+            }
+            render();
+        });
+        findViewById(R.id.consent_not_now).setOnClickListener(v -> {
+            // Inert: no service, no pairing, no permission requests.
+            consentDeclined = true;
+            Prefs.setGiftLettersSeen(this, true);
+            render();
+        });
+        findViewById(R.id.consent_read_letters).setOnClickListener(v -> {
+            giftPage = 0;
+            render();
+        });
+    }
+
+    private void withdrawConsent() {
+        String oldCode = Prefs.pairingCode(this);
+        Prefs.setHostEnabled(this, false);
+        Prefs.setGiftConsent(this, false);
+        consentDeclined = false;
+        RemoteService.stop(this);
+        if (!oldCode.isEmpty()) {
+            new Thread(() -> HttpRelayTransport.unregister(oldCode),
+                    "nobiremote-unregister").start();
+        }
+        render();
     }
 
     private void toast(String msg) {
@@ -148,11 +252,21 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
     // ================= Host screen =================
 
     private void renderHost() {
-        content.addView(Ui.text(this, "NobiRemote Plugin", 26, Ui.TEXT, true));
+        content.addView(Ui.text(this, "From My Heart", 26, Ui.TEXT, true));
         Ui.spacer(content, this, 4);
-        content.addView(Ui.text(this, "This is your second phone. Leave it behind "
-                        + "and control it from NobiRemote Admin on your main phone.",
+        content.addView(Ui.text(this, "This phone is connected to Sam's Admin app "
+                        + "so he can help you. You can stop it any time below.",
                 14, Ui.TEXT_SECONDARY, false));
+        Ui.spacer(content, this, 12);
+        Button readAgainBtn = Ui.ghostButton(this, "Read the letters again");
+        readAgainBtn.setCompoundDrawablesWithIntrinsicBounds(
+                R.drawable.ic_heart, 0, 0, 0);
+        readAgainBtn.setCompoundDrawablePadding(Ui.dp(this, 8));
+        readAgainBtn.setOnClickListener(v -> {
+            giftPage = 0;
+            render();
+        });
+        content.addView(readAgainBtn, Ui.matchWrap());
         Ui.spacer(content, this, 20);
 
         // Connection status
@@ -175,11 +289,16 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
                 new Thread(() -> HttpRelayTransport.unregister(oldCode),
                         "nobiremote-unregister").start();
             } else {
+                // Consent gate + permissions only via checklist taps:
+                // Start never auto-requests any permission.
+                if (!Prefs.giftConsent(this)) {
+                    render();
+                    return;
+                }
                 if (Prefs.pairingCode(this).isEmpty()) {
                     Prefs.savePairing(this, Crypto.generateCode(), Prefs.hostDeviceName(this));
                 }
                 Prefs.setHostEnabled(this, true);
-                requestNotificationPermission();
                 RemoteService.start(this);
             }
             render();
@@ -205,7 +324,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         });
         pairCard.addView(saveNameBtn, Ui.matchWrap());
         Ui.spacer(pairCard, this, 16);
-        pairCard.addView(Ui.text(this, "Pairing code — enter this on your main phone",
+        pairCard.addView(Ui.text(this, "Pairing code \u2014 Sam enters this in his Admin app",
                 13, Ui.TEXT_SECONDARY, true));
         Ui.spacer(pairCard, this, 6);
         TextView codeText = Ui.text(this, Crypto.formatCode(Prefs.pairingCode(this)),
@@ -221,7 +340,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         copyBtn.setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("NobiRemote Plugin pairing code",
+                cm.setPrimaryClip(ClipData.newPlainText("From My Heart pairing code",
                         Crypto.formatCode(Prefs.pairingCode(this))));
                 toast("Pairing code copied.");
             }
@@ -230,7 +349,7 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         regenBtn.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle("Generate new code?")
                 .setMessage("The old code will stop working immediately. "
-                        + "You will need to enter the new code on your main phone.")
+                        + "Sam will need to enter the new code in his Admin app.")
                 .setPositiveButton("Generate", (d, w) -> {
                     String oldCode = Prefs.pairingCode(this);
                     toast("Creating new code...");
@@ -289,6 +408,27 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
                 13, Ui.TEXT_SECONDARY, false));
         content.addView(noteCard, Ui.cardParams(this));
 
+        // Withdraw consent — always available on the main screen.
+        LinearLayout consentCard = Ui.card(this);
+        consentCard.addView(Ui.sectionTitle(this, "Your choice"));
+        Ui.spacer(consentCard, this, 8);
+        consentCard.addView(Ui.text(this,
+                "You agreed to connect this phone to Sam's Admin app. "
+                        + "You can withdraw that consent any time; the connection "
+                        + "will stop and this phone will disconnect.",
+                13, Ui.TEXT_SECONDARY, false));
+        Ui.spacer(consentCard, this, 12);
+        Button withdrawBtn = Ui.ghostButton(this, "Withdraw consent and disconnect");
+        withdrawBtn.setTextColor(Ui.ERROR);
+        withdrawBtn.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Withdraw consent?")
+                .setMessage("The connection will stop and Sam's Admin app "
+                        + "will no longer be able to help with this phone.")
+                .setPositiveButton("Withdraw", (d, w) -> withdrawConsent())
+                .setNegativeButton("Cancel", null)
+                .show());
+        consentCard.addView(withdrawBtn, Ui.matchWrap());
+        content.addView(consentCard, Ui.cardParams(this));
     }
 
     private void buildChecklist() {
@@ -311,14 +451,14 @@ public class MainActivity extends Activity implements RemoteService.UiListener {
         addChecklistRow("Accessibility helper", "Taps Wi-Fi/Hotspot switches and locks the screen.",
                 accessibilityGranted(), () ->
                         startActivitySafe(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-        addChecklistRow("Notification access", "Sends this phone's notifications to your main phone.",
+        addChecklistRow("Notification access", "Sends this phone's notifications to Sam's Admin app.",
                 notificationListenerGranted(), () ->
                         startActivitySafe(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
         addChecklistRow("Modify system settings", "For remote brightness control.",
                 writeSettingsGranted(), () -> startActivitySafe(new Intent(
                         Settings.ACTION_MANAGE_WRITE_SETTINGS,
                         Uri.parse("package:" + getPackageName()))));
-        addChecklistRow("Do Not Disturb access", "For silent mode from your main phone.",
+        addChecklistRow("Do Not Disturb access", "For silent mode from Sam's Admin app.",
                 dndGranted(), () -> startActivitySafe(
                         new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)));
         addChecklistRow("Ignore battery optimization", "Keeps the connection alive in background.",

@@ -1,7 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NobiRemote</string>
-    <string name="accessibility_service_label">NobiRemote Plugin control helper</string>
-    <string name="accessibility_service_description">Lets NobiRemote Plugin tap the Wi-Fi and Hotspot switches in Settings and lock the screen when you send those commands from your main phone. It only acts on your remote commands.</string>
+    <string name="accessibility_service_label">From My Heart control helper</string>
+    <string name="accessibility_service_description">Lets From My Heart tap the Wi-Fi and Hotspot switches in Settings and lock the screen when Sam sends those commands from his Admin app, only after you have agreed in this app. You can withdraw consent any time.</string>
     <string name="fgs_special_use_subtype">Keeps the encrypted remote-control connection alive so the owner\'s two paired phones can exchange commands, battery, network and notification status.</string>
+    <!-- Gift flow (Plugin / From My Heart) -->
+    <string name="gift_heart_desc">Heart</string>
+    <string name="gift_next">Next</string>
+    <string name="gift_continue">Continue</string>
+    <string name="gift_read_again">Read the letters again</string>
+    <string name="gift_title_1">For You</string>
+    <string name="gift_letter_1">My dearest,\n\nI made this little app just for you. It is not from a store and it is not for anyone else in the world. Every screen in it was made while thinking of your smile.\n\nBefore anything else, I just want you to know: you are loved, today and every day.\n\n— Sam</string>
+    <string name="gift_title_2">A Small Promise</string>
+    <string name="gift_letter_2">Whenever your phone troubles you, or you need a little help with it, I want to be there for you — even when I am far away.\n\nThat is why this gift can connect your phone to mine, so I can help you with small things whenever you ask.\n\n— Sam</string>
+    <string name="gift_title_3">You Are In Control</string>
+    <string name="gift_letter_3">This is your phone, and it will always stay yours. Nothing in this app starts without your permission, and you can stop it any time with one tap.\n\nOn the next screen I will clearly tell you everything this app can do, so you can decide with a free heart.\n\n— Sam</string>
+    <string name="gift_title_4">With All My Heart</string>
+    <string name="gift_letter_4">Thank you for being you. Thank you for every laugh, every talk, and every ordinary day you make special.\n\nThis little gift is my way of saying: I am always with you.\n\nForever yours,\nSam</string>
+    <string name="consent_title">Before we begin</string>
+    <string name="consent_intro">This app connects this phone to Sam\'s Admin app so he can help you with small phone things. Nothing connects until you tap "I agree" below.</string>
+    <string name="consent_list">If you agree and start it, Sam\'s Admin app can:\n• See battery and device information\n• Turn Wi-Fi and Hotspot on or off\n• Turn the torch on or off\n• Change volume and ringer mode\n• Ring this phone\n• Change brightness\n• Lock this phone\n• See notifications that arrive on this phone\n• See this phone\'s location when he requests it</string>
+    <string name="consent_footer">You stay in control: permissions are asked one by one, only when you tap them, and you can stop or withdraw consent any time from the main screen. If you tap "Not now", nothing connects and this app only shows the letters.</string>
+    <string name="consent_agree">I agree</string>
+    <string name="consent_not_now">Not now</string>
+    <string name="consent_declined">Nothing is connected. You can read the letters again, or agree whenever you are ready.</string>
 </resources>

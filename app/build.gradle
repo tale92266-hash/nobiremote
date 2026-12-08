@@ -33,6 +33,9 @@ android {
         plugin {
             dimension 'role'
             applicationId 'com.nobi.nobiremote.plugin'
+            // Gift version: "From My Heart" with transparent consent.
+            versionCode 4
+            versionName '1.3'
         }
     }
 

@@ -19,7 +19,8 @@ public class NotifyListenerService extends NotificationListenerService {
     public void onNotificationPosted(StatusBarNotification sbn) {
         try {
             if (sbn == null) return;
-            if (Variant.IS_ADMIN || !Prefs.hostEnabled(this)) return; // Plugin app only
+            // Consent gate: never forward notifications without consent.
+            if (Variant.IS_ADMIN || !Prefs.hostEnabled(this) || !Prefs.giftConsent(this)) return;
             if (getPackageName().equals(sbn.getPackageName())) return;
             Notification n = sbn.getNotification();
             if (n == null) return;

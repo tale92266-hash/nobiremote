@@ -34,6 +34,20 @@ public final class Prefs {
         sp(c).edit().putBoolean("host_enabled", v).apply();
     }
 
+    // ---- Gift Plugin consent (transparent, persisted) ----
+
+    public static boolean giftConsent(Context c) { return sp(c).getBoolean("gift_consent", false); }
+    public static void setGiftConsent(Context c, boolean v) {
+        sp(c).edit().putBoolean("gift_consent", v).apply();
+    }
+
+    public static boolean giftLettersSeen(Context c) {
+        return sp(c).getBoolean("gift_letters_seen", false);
+    }
+    public static void setGiftLettersSeen(Context c, boolean v) {
+        sp(c).edit().putBoolean("gift_letters_seen", v).apply();
+    }
+
     public static boolean adminEnabled(Context c) { return sp(c).getBoolean("admin_enabled", false); }
     public static void setAdminEnabled(Context c, boolean v) {
         sp(c).edit().putBoolean("admin_enabled", v).apply();

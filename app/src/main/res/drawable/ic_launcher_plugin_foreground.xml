@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Plugin: plug -->
+<!-- From My Heart: heart with a gold gift ribbon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#F2F6FA"
-        android:pathData="M45,25 L50,25 L50,40 L45,40 Z M58,25 L63,25 L63,40 L58,40 Z"/>
-    <path android:fillColor="#2FBF71"
-        android:pathData="M39,40 L69,40 L69,50 C69,60 62.5,67 54,67 C45.5,67 39,60 39,50 Z"/>
-    <path android:fillColor="#2FBF71"
-        android:pathData="M51,67 L57,67 L57,76 C57,80 60,82 64,82 L64,87 C55,87 51,83 51,76 Z"/>
+    <path android:fillColor="#F25C8A"
+        android:pathData="M54,84 L49.5,79.9 C33.5,65.4 23,55.8 23,44 C23,34.4 30.5,27 39.8,27 C45.2,27 50.4,29.5 54,33.5 C57.6,29.5 62.8,27 68.2,27 C77.5,27 85,34.4 85,44 C85,55.8 74.5,65.4 58.5,79.9 Z"/>
+    <path android:fillColor="#FFD166"
+        android:pathData="M50,33.5 L58,33.5 L58,80.5 L54,84 L50,80.5 Z"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M36,38 C33.5,40.5 32,43.5 32.5,47 C32.7,48.6 34.6,49.2 35.7,48 C36.3,45 37.6,42.6 39.6,40.6 C40.4,39.8 39.8,38.4 38.8,37.9 C37.8,37.4 36.7,37.3 36,38 Z"/>
 </vector>

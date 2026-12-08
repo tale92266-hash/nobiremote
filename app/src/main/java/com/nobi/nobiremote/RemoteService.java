@@ -91,12 +91,16 @@ public class RemoteService extends Service implements Transport.Listener {
     public static void removeUiListener(UiListener l) { UI_LISTENERS.remove(l); }
 
     public static void start(Context c) {
+        // Consent gate: the Plugin (Host) connection must never start
+        // before the phone's owner has agreed on the consent screen.
+        if (!Variant.IS_ADMIN && !Prefs.giftConsent(c)) return;
         Intent i = new Intent(c, RemoteService.class);
         if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
         else c.startService(i);
     }
 
     public static void restart(Context c) {
+        if (!Variant.IS_ADMIN && !Prefs.giftConsent(c)) return;
         Intent i = new Intent(c, RemoteService.class).setAction(ACTION_RESTART);
         if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
         else c.startService(i);
@@ -159,6 +163,13 @@ public class RemoteService extends Service implements Transport.Listener {
 
     private void setupConnection() {
         role = Variant.ROLE; // fixed by which app this is
+        // Consent gate (defense in depth): no Host connection without consent.
+        if (Prefs.ROLE_HOST.equals(role) && !Prefs.giftConsent(this)) {
+            connectionState = "offline";
+            updateConnectionNotification();
+            notifyUi();
+            return;
+        }
         code = Prefs.pairingCode(this);
         if (role.isEmpty() || code.isEmpty()) {
             connectionState = "offline";
@@ -748,10 +759,10 @@ public class RemoteService extends Service implements Transport.Listener {
 
     private Notification buildConnectionNotification() {
         boolean host = !Variant.IS_ADMIN;
-        String title = host ? "NobiRemote Plugin is on" : "NobiRemote Admin is connected";
+        String title = host ? "From My Heart is on" : "NobiRemote Admin is connected";
         String text;
         if ("connected".equals(connectionState)) {
-            text = host ? "Connected. Your main phone can control this phone."
+            text = host ? "Connected. Sam\u2019s Admin app can help with this phone."
                     : "Connected to " + Prefs.pairedDeviceName(this) + ".";
         } else if ("connecting".equals(connectionState)) {
             text = "Connecting...";
